@@ -35,6 +35,10 @@ Token ចាស់ធ្លាប់នៅក្នុង JavaScript របស�
 - `TELEGRAM_CHAT_ID` = គោលដៅ Telegram របស់អ្នក
 - `TELEGRAM_ALLOWED_EMAILS` = Email គណនី Supabase Auth របស់អ្នកតែម្នាក់
 
+`TELEGRAM_ALLOWED_EMAILS` ជាជម្រើស។ បើមិនបានកំណត់ សម្រាប់គណនី Supabase Auth
+ដែល Login រួចនឹងអាចផ្ញើ Telegram បាន។ បើមានតម្លៃ នឹងឲ្យតែ Email ដែលមានក្នុង
+បញ្ជីនេះប៉ុណ្ណោះ។
+
 កុំដាក់ token ក្នុងកូដ ឬផ្ញើតាម Chat។
 
 ### 4. ដាក់ Database និង Functions ឲ្យដំណើរការ

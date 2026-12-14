@@ -109,7 +109,18 @@ async function sendToTelegram(message, type = 'sale', data = null) {
         const { error } = await db.functions.invoke('send-telegram', {
             body: { text: finalMessage }
         });
-        if (error) console.error("Telegram Edge Function Error:", error.message || error);
+        if (error) {
+            let details = error.message || String(error);
+            if (error.context && typeof error.context.text === 'function') {
+                try {
+                    let contextText = await error.context.text();
+                    if (contextText) details += ` — ${contextText}`;
+                } catch (_) {
+                    // Keep the original Functions error when response details cannot be read.
+                }
+            }
+            console.error("Telegram Edge Function Error:", details);
+        }
     } catch (err) {
         console.error("មិនអាចផ្ញើសារទៅ Telegram បានទេ:", err);
     }

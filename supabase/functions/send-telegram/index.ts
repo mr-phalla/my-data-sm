@@ -29,7 +29,7 @@ Deno.serve(async (request: Request) => {
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
 
-  if (!authorization || !supabaseUrl || !supabaseAnonKey || allowedEmails.length === 0) {
+  if (!authorization || !supabaseUrl || !supabaseAnonKey) {
     return jsonResponse(503, { error: "Function is not configured" });
   }
 
@@ -38,8 +38,11 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user?.email || !allowedEmails.includes(user.email.toLowerCase())) {
+  if (authError || !user?.email) {
     return jsonResponse(403, { error: "Not authorized" });
+  }
+  if (allowedEmails.length > 0 && !allowedEmails.includes(user.email.toLowerCase())) {
+    return jsonResponse(403, { error: "This account is not allowed to send Telegram messages" });
   }
 
   let payload: { text?: unknown };
