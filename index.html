@@ -332,15 +332,16 @@
       <!-- 🌟 ជួរការងារត្រូវធ្វើ (បំណុល និង Follow up) 1fr 1fr 🌟 -->
       <div class="dashboard-grid-main mt-4" style="grid-template-columns: 1fr 1fr;">
         <div class="panel" style="border-top: 3px solid var(--primary);">
-            <div class="panel-head border-bottom pb-3 mb-3">
+            <div class="panel-head border-bottom pb-3 mb-3" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <h3 style="color: var(--primary); margin: 0; font-size: 15px;"><i class='bx bx-list-check'></i> របាយការណ៍ទំនិញលក់ចេញ</h3>
+                <button class="btn secondary small" onclick="exportDashboardProductsCSV()"><i class='bx bx-export'></i> Export CSV</button>
             </div>
             <div class="table-scroll" style="max-height: 250px; overflow-y: auto;">
                 <table class="data-table">
                     <thead style="position: sticky; top: 0; background: var(--surface);">
                         <tr>
                             <th>មុខទំនិញ</th>
-                            <th class="text-center">ចំនួនលក់</th>
+                            <th class="text-center">ចំនួន / ខ្នាតសរុប</th>
                             <th class="text-right">ចំណូលសរុប (៛)</th>
                         </tr>
                     </thead>
@@ -369,7 +370,7 @@
               </div>
               <div class="table-scroll">
                   <table class="data-table">
-                      <thead><tr><th>មុខទំនិញ</th><th class="text-center">ចំនួនលក់</th><th class="text-right">ចំណូលសរុប (៛)</th></tr></thead>
+                      <thead><tr><th>មុខទំនិញ</th><th class="text-center">ចំនួន / ខ្នាតសរុប</th><th class="text-right">ចំណូលសរុប (៛)</th></tr></thead>
                       <tbody id="topProductsContainer"></tbody>
                   </table>
               </div>
@@ -928,12 +929,12 @@
           <p class="muted">ស្វែងរកវិក្កយបត្រ និងប្រវត្តិទិញទំនិញរបស់អ្នក</p>
       </div>
       <div class="panel">
-          <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
-              <div style="display: flex; gap: 10px;">
-                  <div class="search-box" style="flex: 1;"><i class='bx bx-search'></i><input type="text" id="clientSearchInput" placeholder="សូមបញ្ចូលលេខទូរស័ព្ទរបស់អ្នក..." style="width: 100%; padding: 12px 14px 12px 40px; font-size: 15px;" onkeypress="if(event.key === 'Enter') searchClientPortal()"></div>
+          <div class="client-search-controls">
+              <div class="client-search-row">
+                  <div class="search-box" style="flex: 1;"><i class='bx bx-search'></i><input type="text" id="clientSearchInput" placeholder="ស្វែងរកតាមឈ្មោះ ឬលេខទូរស័ព្ទ..." style="width: 100%; padding: 12px 14px 12px 40px; font-size: 15px;" onkeypress="if(event.key === 'Enter') searchClientPortal()"></div>
                   <button class="btn primary" onclick="searchClientPortal()" style="padding: 12px 24px;">ស្វែងរក</button>
               </div>
-              <div style="display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
+              <div class="client-date-row">
                   <span class="muted" style="font-size: 13px;">ស្វែងរកតាមថ្ងៃទី:</span>
                   <input type="date" id="clientStartDate" class="form-input" style="width: auto; padding: 8px;">
                   <span class="muted">-</span>

@@ -35,6 +35,24 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': 
 
 function cleanStatus(statusStr) { return String(statusStr || 'Paid').replace(/'/g, ''); }
 
+function normalizePhone(phone) {
+    let digits = String(phone || '').replace(/\D/g, '');
+    if (digits.startsWith('855') && digits.length > 9) digits = digits.slice(3);
+    if (digits.startsWith('0')) digits = digits.slice(1);
+    return digits;
+}
+
+function getSaleUnitLabel(item) {
+    let unit = String(item.unit || '').trim();
+    let packageType = String(item.package_type || '').trim();
+    if (!unit && packageType) return packageType;
+    if (!unit) return '';
+    if (packageType && !unit.toLowerCase().includes(packageType.toLowerCase())) {
+        return `${unit} / ${packageType}`;
+    }
+    return unit;
+}
+
 function getBadge(status) {
     let s = cleanStatus(status);
     if(s === 'Unpaid') return `<span class="status-badge" style="background:rgba(245,158,11,0.1); color:#f59e0b;">ជំពាក់</span>`;
@@ -227,6 +245,7 @@ window.onload = async function() {
   const isClientView = urlParams.get('view') === 'client';
 
   if (isClientView) {
+    document.body.classList.add('client-view');
     document.getElementById('customLoginModal').style.display = 'none';
     if(document.getElementById('adminSidebar')) document.getElementById('adminSidebar').style.display = 'none';
     if(document.getElementById('topbar')) document.getElementById('topbar').style.display = 'none';
@@ -656,9 +675,9 @@ window.renderCustomers = function() {
             let status = cleanStatus(row.status).toLowerCase();
             let paid = (status === 'paid') ? total : parseFloat(row.paid_amount || 0);
             
-            if (!cusStats[cName]) { cusStats[cName] = { spent: 0, debt: 0, orders: 0, lastDate: row.date }; }
+            if (!cusStats[cName]) { cusStats[cName] = { spent: 0, debt: 0, orders: new Set(), lastDate: row.date }; }
             cusStats[cName].spent += total;
-            cusStats[cName].orders += 1;
+            cusStats[cName].orders.add(getInvoiceNo(row));
             
             let debtAmount = total - paid;
             cusStats[cName].debt += debtAmount;
@@ -683,15 +702,16 @@ window.renderCustomers = function() {
 
     let filteredData = customersData;
     if (kw) {
+        let normalizedKw = normalizePhone(kw);
         filteredData = customersData.filter(c => {
             let cName = String(c.name || '').toLowerCase(); // 🌟 ការពារគាំង
-            let cPhone = String(c.phone || '').toLowerCase().replace(/\s/g, '');
-            return cName.includes(kw) || cPhone.includes(cleanKw);
+            let cPhone = normalizePhone(c.phone);
+            return cName.includes(kw) || (normalizedKw !== '' && cPhone.includes(normalizedKw));
         });
     }
     
     let finalFilteredData = filteredData.filter(c => {
-        let stats = cusStats[String(c.name).trim()] || { spent: 0, debt: 0, orders: 0, lastDate: '-' };
+        let stats = cusStats[String(c.name).trim()] || { spent: 0, debt: 0, orders: new Set(), lastDate: '-' };
         if (filterType === 'debt') return stats.debt > 0;
         if (filterType === 'vip') return stats.spent >= 15000000;
         return true;
@@ -699,7 +719,8 @@ window.renderCustomers = function() {
 
     let html = '';
     finalFilteredData.forEach(c => {
-        let stats = cusStats[String(c.name).trim()] || { spent: 0, debt: 0, orders: 0, lastDate: '-' };
+        let stats = cusStats[String(c.name).trim()] || { spent: 0, debt: 0, orders: new Set(), lastDate: '-' };
+        let orderCount = stats.orders instanceof Set ? stats.orders.size : Number(stats.orders || 0);
         let debtBadge = stats.debt > 0 ? `<span class="status-badge" style="background:rgba(239,68,68,0.1); color:#ef4444;">ជំពាក់: ${money(stats.debt)}</span>` : `<span class="status-badge success">គ្មានបំណុល</span>`;
 
         let tierBadge = `<span class="status-badge" style="background: linear-gradient(135deg, #d97706, #b45309); color: white;"><i class='bx bx-medal'></i> Bronze</span>`;
@@ -717,7 +738,7 @@ window.renderCustomers = function() {
             <td class="text-center">${debtBadge}</td>
             <td class="text-center" style="white-space: nowrap;">
                 <button class="btn outline small" style="border-color:#f59e0b; color:#f59e0b; margin-right:5px;" onclick="openEditCustomer('${esc(c.name)}', '${esc(c.phone)}', '${esc(c.address)}', '${esc(c.crop)}')"><i class='bx bx-edit'></i> កែប្រែ</button>
-                <button class="btn outline small" onclick="viewCustomerDetail('${esc(c.name)}', ${stats.orders}, ${stats.spent}, '${stats.lastDate}')"><i class='bx bx-show'></i> លម្អិត</button>
+                <button class="btn outline small" onclick="viewCustomerDetail('${esc(c.name)}', ${orderCount}, ${stats.spent}, '${stats.lastDate}')"><i class='bx bx-show'></i> លម្អិត</button>
             </td>
         </tr>`;
     });
@@ -759,11 +780,12 @@ window.viewCustomerDetail = function(name, orders, spent, lastDate) {
     customerSales.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(item => {
         let invNo = getInvoiceNo(item);
         let badge = cleanStatus(item.status).toLowerCase() === 'unpaid' ? `<span class="status-badge" style="background:rgba(239,68,68,0.1); color:#ef4444;">ជំពាក់</span>` : `<span class="status-badge success">ទូទាត់រួច</span>`;
+        let unitLabel = getSaleUnitLabel(item);
         
         historyHtml += `<tr>
             <td><small class="muted block">${item.date || '-'}</small><b>${invNo}</b></td>
-            <td>${esc(item.item)}</td>
-            <td class="text-center">${item.qty}</td>
+            <td><b>${esc(item.item)}</b>${unitLabel ? `<br><small class="muted">ខ្នាត: ${esc(unitLabel)}</small>` : ''}</td>
+            <td class="text-center">${item.qty}${unitLabel ? `<br><small class="muted">${esc(unitLabel)}</small>` : ''}</td>
             <td class="text-right"><b>${money(item.total)}</b></td>
             <td class="text-center">${badge}</td>
         </tr>`;
@@ -942,15 +964,16 @@ window.exportCustomersCSV = function() {
         let cName = (row.customer_name || row['customer-name'] || 'Walk-in').trim();
         let total = parseFloat(row.total || 0);
         let paid = cleanStatus(row.status).toLowerCase() === 'paid' ? total : parseFloat(row.paid_amount || 0);
-        if (!cusStats[cName]) cusStats[cName] = { spent: 0, debt: 0, orders: 0 };
+        if (!cusStats[cName]) cusStats[cName] = { spent: 0, debt: 0, orders: new Set() };
         cusStats[cName].spent += total;
-        cusStats[cName].orders += 1;
+        cusStats[cName].orders.add(getInvoiceNo(row));
         cusStats[cName].debt += (total - paid);
     });
 
     customersData.forEach(c => { 
-        let stats = cusStats[c.name.trim()] || { spent: 0, debt: 0, orders: 0 };
-        let arr=[c.name||"", c.phone||"", c.address||"", c.crop||"", stats.orders, stats.spent, stats.debt]; 
+        let stats = cusStats[c.name.trim()] || { spent: 0, debt: 0, orders: new Set() };
+        let orderCount = stats.orders instanceof Set ? stats.orders.size : Number(stats.orders || 0);
+        let arr=[c.name||"", c.phone||"", c.address||"", c.crop||"", orderCount, stats.spent, stats.debt]; 
         let rowStr=arr.map(e=>`"${String(e).replace(/"/g,'""')}"`).join(","); 
         csvContent+=rowStr+"\r\n"; 
     }); 
@@ -1763,7 +1786,7 @@ window.setHistoryFilter = function(type) {
 
 window.performSearch = function() {
   let kw = document.getElementById('searchKeyword') ? document.getElementById('searchKeyword').value.trim().toLowerCase() : '';
-  let cleanKw = kw.replace(/\s/g, ''); 
+  let cleanKw = normalizePhone(kw); 
   let startDate = document.getElementById('searchStartDate') ? document.getElementById('searchStartDate').value : ''; 
   let endDate = document.getElementById('searchEndDate') ? document.getElementById('searchEndDate').value : '';
   let tbody = document.getElementById('searchResultsTable'); 
@@ -1771,13 +1794,26 @@ window.performSearch = function() {
   if(!tbody) return;
 
   let filteredData = salesData;
-  if (kw) { filteredData = filteredData.filter(item => { let cName = (item.customer_name || item['customer-name'] || '').toLowerCase(); let phone = (item.phone || '').toLowerCase().replace(/\s/g, ''); return cName.includes(kw) || phone.includes(cleanKw); }); }
+  if (kw) {
+      filteredData = filteredData.filter(item => {
+          let cName = (item.customer_name || item['customer-name'] || '').toLowerCase();
+          let phone = normalizePhone(item.phone);
+          return cName.includes(kw) || (cleanKw !== '' && phone.includes(cleanKw));
+      });
+  }
   
-  let defaultStart = startDate ? startDate : '2026-01-01';
-  let start = new Date(defaultStart); start.setHours(0,0,0,0);
-  let end = endDate ? new Date(endDate) : new Date('2100-01-01'); end.setHours(23,59,59,999);
+  let start = startDate ? new Date(startDate) : null;
+  if (start) start.setHours(0,0,0,0);
+  let end = endDate ? new Date(endDate) : null;
+  if (end) end.setHours(23,59,59,999);
   
-  filteredData = filteredData.filter(item => { if (!item.date) return false; let itemDate = new Date(item.date); return itemDate >= start && itemDate <= end; });
+  filteredData = filteredData.filter(item => {
+      if (!item.date) return !start && !end;
+      let itemDate = new Date(item.date);
+      if (start && itemDate < start) return false;
+      if (end && itemDate > end) return false;
+      return true;
+  });
 
   let totalSpent = 0; 
   let invoices = {}; 
@@ -1821,7 +1857,7 @@ window.performSearch = function() {
       html += `<tr><td class="muted">${inv.date}</td><td><b>${invNo}</b></td><td><b>${esc(inv.customer)}</b></td><td class="text-center">${inv.items.length} មុខ</td><td class="text-right"><b style="color:var(--text);">${money(inv.grandTotal)}</b></td><td class="text-center">${badge}</td><td class="text-center" style="white-space: nowrap;">${actionButtons}</td></tr>`;
   });
 
-  tbody.innerHTML = html || `<tr><td colspan="7" class="text-center muted pt-4 pb-4">គ្មានទិន្នន័យចាប់ពីថ្ងៃទី ${defaultStart} ទេ</td></tr>`;
+  tbody.innerHTML = html || '<tr><td colspan="7" class="text-center muted pt-4 pb-4">គ្មានទិន្នន័យក្នុងចន្លោះកាលបរិច្ឆេទនេះទេ</td></tr>';
   if(summary) { let summaryText = currentHistoryFilter === 'unpaid' ? `សរុបប្រាក់កំពុងជំពាក់: ${money(totalSpent)}` : `សរុបទឹកប្រាក់លទ្ធផល: ${money(totalSpent)}`; summary.style.color = currentHistoryFilter === 'unpaid' ? "var(--warning)" : "var(--primary)"; summary.innerText = summaryText; }
 };
 
@@ -2754,6 +2790,7 @@ function loadDashboard() {
 }
 
 let salesChartInstance = null;
+let dashboardProductStats = [];
 window.updateChart = function() {
   const startDate = document.getElementById('chartStartDate') ? document.getElementById('chartStartDate').value : ''; 
   const endDate = document.getElementById('chartEndDate') ? document.getElementById('chartEndDate').value : '';
@@ -2847,9 +2884,62 @@ window.updateChart = function() {
       
       catRev[categoryName] = (catRev[categoryName] || 0) + rev;
       if(item.item) {
-          if(!prodStats[item.item]) prodStats[item.item] = { qty: 0, revenue: 0 };
-          prodStats[item.item].qty += rowQty;
-          prodStats[item.item].revenue += rev; 
+          let productName = String(item.item).trim();
+          let packageType = String(item.package_type || '').trim();
+          let rawUnit = String(item.unit || '').trim();
+          if (!packageType && rawUnit) {
+              let packageMatch = rawUnit.match(/\/\s*(pack|bottle|bag)\s*$/i);
+              if (packageMatch) {
+                  packageType = packageMatch[1].toLowerCase() === 'pack' ? 'Pack' :
+                      (packageMatch[1].toLowerCase() === 'bag' ? 'Bag' : 'Bottle');
+              }
+          }
+          let unitValue = parseFloat(String(item.unit_value || '').replace(/,/g, ''));
+          let unitMeasure = String(item.unit_measure || '').trim();
+          let standardUnitValue = parseFloat(String(item.standard_unit_value || '').replace(/,/g, ''));
+          let rawStandardMeasure = String(item.standard_unit_measure || '').trim();
+          let standardMeasure = rawStandardMeasure.toLowerCase() === 'l' ? 'L' :
+              (rawStandardMeasure.toLowerCase() === 'kg' ? 'Kg' : rawStandardMeasure);
+          let packageStandardMeasure = { pack: 'Kg', bag: 'Kg', bottle: 'L' }[packageType.toLowerCase()] || '';
+          if (packageStandardMeasure) standardMeasure = packageStandardMeasure;
+          let hasUnitSize = Number.isFinite(unitValue) && unitValue > 0 && unitMeasure !== '';
+          let normalizedUnitMeasure = unitMeasure.toLowerCase();
+          let unitMeasureMatchesPackage = packageStandardMeasure === 'Kg'
+              ? ['g', 'kg'].includes(normalizedUnitMeasure)
+              : (packageStandardMeasure === 'L' ? ['ml', 'l'].includes(normalizedUnitMeasure) : false);
+          if (packageStandardMeasure && hasUnitSize && unitMeasureMatchesPackage) {
+              standardUnitValue = ['g', 'ml'].includes(normalizedUnitMeasure) ? unitValue / 1000 : unitValue;
+          }
+          let hasStandardUnit = Number.isFinite(standardUnitValue) && standardUnitValue > 0 && standardMeasure !== '';
+          let displayUnitValue = hasUnitSize && (!packageStandardMeasure || unitMeasureMatchesPackage)
+              ? `${unitValue.toLocaleString('en-US', {maximumFractionDigits: 3})}${normalizedUnitMeasure === 'l' ? 'L' : normalizedUnitMeasure}`
+              : (hasStandardUnit ? `${standardUnitValue.toLocaleString('en-US', {maximumFractionDigits: 3})}${standardMeasure}` : '');
+          let unitLabel = displayUnitValue
+              ? `${displayUnitValue}${packageType ? `/${packageType}` : ''}`
+              : (rawUnit || packageType);
+          let variantKey = JSON.stringify([
+              productName.toLowerCase(),
+              packageType.toLowerCase(),
+              hasStandardUnit ? standardUnitValue : (hasUnitSize ? unitValue : null),
+              hasStandardUnit ? standardMeasure.toLowerCase() : (hasUnitSize ? normalizedUnitMeasure : ''),
+              !hasUnitSize && !hasStandardUnit ? rawUnit.toLowerCase() : ''
+          ]);
+          if(!prodStats[variantKey]) {
+              prodStats[variantKey] = {
+                  name: productName,
+                  unit: unitLabel,
+                  qty: 0,
+                  standardQty: 0,
+                  standardMeasure: hasStandardUnit ? standardMeasure : '',
+                  revenue: 0
+              };
+          }
+          prodStats[variantKey].qty += rowQty;
+          prodStats[variantKey].revenue += rev;
+          if(hasStandardUnit) {
+              prodStats[variantKey].standardQty += rowQty * standardUnitValue;
+              prodStats[variantKey].standardMeasure = standardMeasure;
+          }
       }
       if(cusName !== 'Walk-in') cusCount[cusName] = (cusCount[cusName] || 0) + rev;
   });
@@ -2949,7 +3039,16 @@ window.updateChart = function() {
       cContainer.innerHTML = htmlC || '<tr><td colspan="2" class="text-center muted pt-4">គ្មានទិន្នន័យ</td></tr>';
   }
 
-  let allSortedProducts = Object.keys(prodStats).map(k => ({ name: k, qty: prodStats[k].qty, revenue: prodStats[k].revenue })).sort((a,b) => b.revenue - a.revenue);
+  let allSortedProducts = Object.values(prodStats).sort((a,b) => b.revenue - a.revenue);
+  dashboardProductStats = allSortedProducts;
+  const getProductQuantityDisplay = product => {
+      let quantity = product.qty.toLocaleString('en-US', {maximumFractionDigits: 2});
+      let unit = product.unit ? `<small style="display:block; color:var(--muted);">${esc(product.unit)}</small>` : '';
+      let standardQuantity = product.standardMeasure
+          ? `<small style="display:block; color:var(--primary);">${product.standardQty.toLocaleString('en-US', {maximumFractionDigits: 3})} ${esc(product.standardMeasure)}</small>`
+          : '';
+      return `<b>${quantity}</b>${unit}${standardQuantity}`;
+  };
   
   let sortedProducts = allSortedProducts.slice(0, 5);
   let pContainer = document.getElementById('topProductsContainer');
@@ -2958,7 +3057,7 @@ window.updateChart = function() {
       sortedProducts.forEach((p, index) => { 
           htmlP += `<tr>
               <td><div class="user-cell"><div class="item-icon" style="background:rgba(245, 158, 11, 0.1); color:#f59e0b; width:24px; height:24px; font-size:12px; font-weight:bold;">${index + 1}</div><b style="font-size: 13px;">${esc(p.name)}</b></div></td>
-              <td class="text-center"><b>${p.qty}</b></td>
+              <td class="text-center">${getProductQuantityDisplay(p)}</td>
               <td class="text-right"><b style="color:var(--success);">${money(p.revenue)}</b></td>
           </tr>`; 
       });
@@ -2971,7 +3070,7 @@ window.updateChart = function() {
       allSortedProducts.forEach(p => {
           htmlAll += `<tr style="border-bottom: 1px solid var(--line);">
               <td><b style="font-size: 13px; color: var(--text);">${esc(p.name)}</b></td>
-              <td class="text-center"><b>${p.qty}</b></td>
+              <td class="text-center">${getProductQuantityDisplay(p)}</td>
               <td class="text-right"><b style="color:var(--success);">${money(p.revenue)}</b></td>
           </tr>`;
       });
@@ -3035,6 +3134,37 @@ window.updateChart = function() {
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } }, cutout: '60%' }
       });
   }
+};
+
+window.exportDashboardProductsCSV = function() {
+    if (dashboardProductStats.length === 0) {
+        showToast("គ្មានទិន្នន័យទំនិញក្នុងចន្លោះពេលនេះទេ", "error");
+        return;
+    }
+
+    const escapeCsvField = value => `"${String(value == null ? '' : value).replace(/"/g, '""')}"`;
+    const rows = [
+        ['មុខទំនិញ', 'ខ្នាត/កញ្ចប់', 'ចំនួនកញ្ចប់', 'បរិមាណសរុប', 'ឯកតាស្តង់ដារ', 'ចំណូលសរុប (៛)'],
+        ...dashboardProductStats.map(product => [
+            product.name,
+            product.unit,
+            product.qty,
+            product.standardMeasure ? Math.round((product.standardQty + Number.EPSILON) * 1000) / 1000 : '',
+            product.standardMeasure,
+            product.revenue
+        ])
+    ];
+    const csvContent = '\uFEFF' + rows.map(row => row.map(escapeCsvField).join(',')).join('\r\n');
+    const csvUri = `data:text/csv;charset=utf-8,${encodeURIComponent(csvContent)}`;
+    const link = document.createElement('a');
+    const startDate = document.getElementById('chartStartDate') ? document.getElementById('chartStartDate').value : '';
+    const endDate = document.getElementById('chartEndDate') ? document.getElementById('chartEndDate').value : '';
+    const reportDate = new Date().toISOString().slice(0, 10);
+    link.setAttribute('href', csvUri);
+    link.setAttribute('download', `Dashboard_Product_Sales_${startDate || 'all'}_to_${endDate || 'all'}_${reportDate}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 };
 
 window.applyGlobalFilter = function(type) {
@@ -3553,7 +3683,7 @@ window.copyClientLink = function() {
 
 window.searchClientPortal = function() {
     let kw = document.getElementById('clientSearchInput').value.trim().toLowerCase();
-    let cleanKw = kw.replace(/\s+/g, ''); 
+    let cleanKw = normalizePhone(kw);
     let startDate = document.getElementById('clientStartDate').value;
     let endDate = document.getElementById('clientEndDate').value;
     let container = document.getElementById('clientResultContainer');
@@ -3567,9 +3697,8 @@ window.searchClientPortal = function() {
 
     let allMySales = salesData.filter(row => {
         let cName = (row.customer_name || row['customer-name'] || '').toLowerCase();
-        let phone = (row.phone || '').toLowerCase();
-        let cleanPhone = phone.replace(/\s+/g, ''); 
-        return (cName.includes(kw) || (cleanPhone !== '' && cleanPhone.includes(cleanKw)));
+        let phone = normalizePhone(row.phone);
+        return cName.includes(kw) || (cleanKw !== '' && phone !== '' && phone.includes(cleanKw));
     });
 
     if(allMySales.length === 0) {
@@ -3577,41 +3706,82 @@ window.searchClientPortal = function() {
         return;
     }
 
-    let totalSpent = 0; let totalDebt = 0;
     let actualName = allMySales[0].customer_name || 'អតិថិជន';
-
+    let totalDebt = 0;
     allMySales.forEach(item => {
         let rev = parseFloat(item.total || item.Total || 0);
-        let cleanStatusText = cleanStatus(item.status).toLowerCase();
-        let paid = (cleanStatusText === 'paid') ? rev : parseFloat(item.paid_amount || 0);
-        totalSpent += rev; totalDebt += (rev - paid); 
+        let paid = cleanStatus(item.status).toLowerCase() === 'paid' ? rev : parseFloat(item.paid_amount || 0);
+        totalDebt += Math.max(0, rev - paid);
     });
 
-    let defaultStart = startDate ? startDate : '2026-01-01';
-    let start = new Date(defaultStart); start.setHours(0,0,0,0);
-    let end = endDate ? new Date(endDate) : new Date('2100-01-01'); end.setHours(23,59,59,999);
+    let start = startDate ? new Date(startDate) : null;
+    if (start) start.setHours(0,0,0,0);
+    let end = endDate ? new Date(endDate) : null;
+    if (end) end.setHours(23,59,59,999);
 
     let displaySales = allMySales.filter(item => { 
-        if (!item.date) return false; 
+        if (!item.date) return !start && !end; 
         let itemDate = new Date(item.date); 
-        return itemDate >= start && itemDate <= end; 
-    });
+        if (start && itemDate < start) return false;
+        if (end && itemDate > end) return false;
+        return true;
+    }).sort((a,b) => new Date(b.date) - new Date(a.date));
+
+    let totalSpent = displaySales.reduce((sum, item) => sum + parseFloat(item.total || item.Total || 0), 0);
 
     let html = '';
     if (displaySales.length > 0) {
         html = `<div class="table-scroll"><table class="data-table mt-4"><thead><tr><th>ថ្ងៃទី</th><th>វិក្កយបត្រ</th><th>មុខទំនិញ</th><th class="text-right">សរុប (៛)</th><th class="text-center">ស្ថានភាព</th></tr></thead><tbody>`;
+        let groupedInvoices = {};
         displaySales.forEach(item => {
+            let invNo = getInvoiceNo(item);
+            if (!groupedInvoices[invNo]) {
+                groupedInvoices[invNo] = {
+                    invNo: invNo,
+                    date: item.date || '-',
+                    items: [],
+                    grandTotal: 0,
+                    paidAmount: 0
+                };
+            }
+
             let rev = parseFloat(item.total || item.Total || 0);
             let cleanStatusText = cleanStatus(item.status).toLowerCase();
-            let paid = (cleanStatusText === 'paid') ? rev : parseFloat(item.paid_amount || 0);
-            let debt = rev - paid;
-            let invNo = getInvoiceNo(item);
-            let badge = debt > 0 ? `<span class="status-badge" style="background:rgba(239,68,68,0.1); color:#ef4444;">ជំពាក់ ${money(debt)}</span>` : `<span class="status-badge success">ទូទាត់រួច</span>`;
-            html += `<tr><td class="muted">${item.date || '-'}</td><td><b>${invNo}</b></td><td>${esc(item.item)} <br><small class="muted">${item.qty} x ${item.price}៛</small></td><td class="text-right"><b style="color:var(--text);">${money(rev)}</b></td><td class="text-center">${badge}</td></tr>`;
+            let paid = cleanStatusText === 'paid' ? rev : parseFloat(item.paid_amount || 0);
+            groupedInvoices[invNo].grandTotal += rev;
+            groupedInvoices[invNo].paidAmount += paid;
+            groupedInvoices[invNo].items.push(item);
+        });
+
+        let invoiceGroups = Object.values(groupedInvoices).sort((a,b) =>
+            new Date(b.date) - new Date(a.date) || String(b.invNo).localeCompare(String(a.invNo))
+        );
+
+        invoiceGroups.forEach(invoice => {
+            let itemHtml = invoice.items.map(item => {
+                let unitLabel = getSaleUnitLabel(item);
+                return `<div style="margin-bottom:8px;">
+                    <b>${esc(item.item)}</b>${unitLabel ? `<br><small class="muted">ខ្នាត: ${esc(unitLabel)}</small>` : ''}
+                    <br><small class="muted">${item.qty} x ${money(item.price)}</small>
+                </div>`;
+            }).join('');
+
+            let invoiceDebt = Math.max(0, invoice.grandTotal - invoice.paidAmount);
+            let badge = invoiceDebt > 0
+                ? `<span class="status-badge" style="background:rgba(239,68,68,0.1); color:#ef4444;">ជំពាក់ ${money(invoiceDebt)}</span>`
+                : `<span class="status-badge success">ទូទាត់រួច</span>`;
+
+            html += `<tr>
+                <td data-label="ថ្ងៃទី" class="muted">${invoice.date}</td>
+                <td data-label="វិក្កយបត្រ"><b>${esc(invoice.invNo)}</b></td>
+                <td data-label="មុខទំនិញ">${itemHtml}</td>
+                <td data-label="សរុប" class="text-right"><b style="color:var(--text);">${money(invoice.grandTotal)}</b></td>
+                <td data-label="ស្ថានភាព" class="text-center">${badge}</td>
+            </tr>`;
         });
         html += `</tbody></table></div>`;
     } else {
-        html = `<div class="text-center muted pt-4 pb-4" style="border: 1px dashed var(--line); border-radius: 8px; margin-top: 15px;">គ្មានវិក្កយបត្រថ្មីចាប់ពីថ្ងៃទី ${defaultStart} ទេ!</div>`;
+        html = `<div class="text-center muted pt-4 pb-4" style="border: 1px dashed var(--line); border-radius: 8px; margin-top: 15px;">គ្មានប្រវត្តិទិញទំនិញក្នុងចន្លោះកាលបរិច្ឆេទនេះទេ!</div>`;
     }
 
     let summaryHtml = `

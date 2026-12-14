@@ -201,6 +201,136 @@ button { cursor: pointer; border: none; background: transparent; color: inherit;
   .stats-grid { grid-template-columns: 1fr; }
 }
 
+/* Dedicated mobile layout for ?view=client guest links */
+body.client-view {
+  min-width: 320px;
+  background: var(--bg);
+}
+
+body.client-view .app-shell {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--bg);
+  box-shadow: 0 0 24px rgba(15, 23, 42, 0.12);
+}
+
+body.client-view .main {
+  width: 100%;
+  margin-left: 0;
+  padding: 0;
+}
+
+body.client-view #clientSearchTab {
+  max-width: 480px !important;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 12px 40px;
+}
+
+body.client-view #clientSearchTab .panel {
+  padding: 14px;
+}
+
+body.client-view .client-search-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+body.client-view .client-search-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+body.client-view .client-search-row .btn {
+  width: 100%;
+  min-height: 44px;
+}
+
+body.client-view .client-date-row {
+  display: grid;
+  grid-template-columns: 1fr 20px 1fr;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+}
+
+body.client-view .client-date-row > span:first-child {
+  grid-column: 1 / -1;
+  text-align: left;
+  margin-bottom: 2px;
+}
+
+body.client-view .client-date-row .muted {
+  text-align: center;
+}
+
+body.client-view .client-date-row .form-input {
+  min-width: 0;
+  width: 100%;
+}
+
+body.client-view #clientResultContainer .stats-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+body.client-view #clientResultContainer .stat-card {
+  min-width: 0;
+  padding: 12px;
+}
+
+body.client-view #clientResultContainer .stat-card strong {
+  font-size: 16px;
+  word-break: break-word;
+}
+
+body.client-view #clientResultContainer .table-scroll {
+  overflow: visible;
+}
+
+body.client-view #clientResultContainer .data-table,
+body.client-view #clientResultContainer .data-table tbody,
+body.client-view #clientResultContainer .data-table tr,
+body.client-view #clientResultContainer .data-table td {
+  display: block;
+  width: 100%;
+}
+
+body.client-view #clientResultContainer .data-table thead {
+  display: none;
+}
+
+body.client-view #clientResultContainer .data-table tr {
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+body.client-view #clientResultContainer .data-table td {
+  min-height: 42px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+body.client-view #clientResultContainer .data-table td:last-child {
+  border-bottom: 0;
+}
+
+body.client-view #clientResultContainer .data-table td::before {
+  content: attr(data-label);
+  float: left;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* Print Rules */
 @media print {
   body { background: white; color: black; }
