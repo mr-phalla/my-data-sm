@@ -17,10 +17,6 @@ let receiptsData = []; // 🌟 បន្ថែមថ្មី
 let currentGrandTotalValue = 0;
 let ADMIN_PIN = localStorage.getItem('admin_pin') || "8888";
 
-// 🌟 ការកំណត់ Telegram Bot 🌟
-const TELEGRAM_BOT_TOKEN = '8991576226:AAHuuY-kmUkn22BroT6COg6lQBVRrg7RoUQ'; 
-const TELEGRAM_CHAT_ID = '802636074';// សូមប្រាកដថាលេខ Chat ID នេះគឺជារបស់បងពិតប្រាកដដែលយកពី @userinfobot
-
 // ==========================================
 // 🌟 Utility Functions 🌟
 // ==========================================
@@ -67,9 +63,6 @@ function showToast(message, type = 'success') {
 
 // 🌟 មុខងារសម្រាប់បញ្ជូនសារទៅកាន់ Telegram (បានកែសម្រួលបញ្ហា HTML Error) 🌟
 async function sendToTelegram(message, type = 'sale', data = null) {
-    if(!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-    
-    let url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
     let finalMessage = message;
     
     if (type === 'sale' && data) {
@@ -105,26 +98,18 @@ async function sendToTelegram(message, type = 'sale', data = null) {
         finalMessage = `💸 <b>មានការចំណាយថ្មីត្រូវបានកត់ត្រា!</b>\n\n`;
         finalMessage += `🏷 ប្រភេទ: <b>${esc(data.category)}</b>\n`;
         finalMessage += `👤 អ្នកចំណាយ: <b>${esc(data.spender) || 'មិនបញ្ជាក់'}</b>\n`;
-        finalMessage += `💰 ទឹកប្រាក់: <b style="color:red;">${money(data.amount)}</b>\n`;
+        finalMessage += `💰 ទឹកប្រាក់: <b>${money(data.amount)}</b>\n`;
         if (data.note) finalMessage += `📝 កំណត់សម្គាល់: ${esc(data.note)}\n`;
         finalMessage += `\n⏰ ម៉ោង: ${new Date().toLocaleTimeString('en-US', {hour12: true})}\n`;
     }
 
+    if (!finalMessage.trim()) return;
+
     try {
-        let res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                chat_id: TELEGRAM_CHAT_ID, 
-                text: finalMessage, 
-                parse_mode: 'HTML',
-                disable_web_page_preview: true
-            })
+        const { error } = await db.functions.invoke('send-telegram', {
+            body: { text: finalMessage }
         });
-        if (!res.ok) {
-            let errData = await res.text();
-            console.error("Telegram API Error:", errData);
-        }
+        if (error) console.error("Telegram Edge Function Error:", error.message || error);
     } catch (err) {
         console.error("មិនអាចផ្ញើសារទៅ Telegram បានទេ:", err);
     }
@@ -254,7 +239,6 @@ window.onload = async function() {
     document.getElementById('mainView').style.padding = '0';
     document.getElementById('mainView').style.width = '100%';
     
-    await loadSalesData();
     openTab('clientSearchTab');
   } else {
     document.getElementById('customLoginModal').style.display = 'flex';
@@ -3681,9 +3665,8 @@ window.copyClientLink = function() {
     if(navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(clientUrl).then(() => showToast("បាន Copy Link ម៉ូយ!", "success")); } else { prompt("Copy Link ខាងក្រោមនេះផ្ញើឲ្យម៉ូយ:", clientUrl); } 
 };
 
-window.searchClientPortal = function() {
+window.searchClientPortal = async function() {
     let kw = document.getElementById('clientSearchInput').value.trim().toLowerCase();
-    let cleanKw = normalizePhone(kw);
     let startDate = document.getElementById('clientStartDate').value;
     let endDate = document.getElementById('clientEndDate').value;
     let container = document.getElementById('clientResultContainer');
@@ -3695,14 +3678,20 @@ window.searchClientPortal = function() {
 
     container.innerHTML = '<div class="text-center muted pt-4 pb-4">កំពុងស្វែងរក...</div>';
 
-    let allMySales = salesData.filter(row => {
-        let cName = (row.customer_name || row['customer-name'] || '').toLowerCase();
-        let phone = normalizePhone(row.phone);
-        return cName.includes(kw) || (cleanKw !== '' && phone !== '' && phone.includes(cleanKw));
+    const { data: result, error } = await db.functions.invoke('client-sales-history', {
+        body: { phone: kw }
     });
 
+    if (error) {
+        console.error("Client history lookup failed:", error);
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);">មិនអាចស្វែងរកប្រវត្តិបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។</div>';
+        return;
+    }
+
+    let allMySales = Array.isArray(result && result.sales) ? result.sales : [];
+
     if(allMySales.length === 0) {
-        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);"><i class="bx bx-error-circle" style="font-size: 40px; margin-bottom: 10px; display: block;"></i>រកមិនឃើញទិន្នន័យទេ! សូមពិនិត្យលេខទូរស័ព្ទ ឬឈ្មោះម្តងទៀត។</div>';
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);"><i class="bx bx-error-circle" style="font-size: 40px; margin-bottom: 10px; display: block;"></i>រកមិនឃើញទិន្នន័យទេ! សូមពិនិត្យលេខទូរស័ព្ទម្តងទៀត។</div>';
         return;
     }
 
@@ -3842,10 +3831,12 @@ window.exportAllDataBackup = function() {
         totalCustomers: customersData.length,
         totalProducts: productsData.length,
         totalExpenses: expensesData.length,
+        totalReceipts: receiptsData.length,
         customers: customersData,
         products: productsData,
         sales: salesData,
-        expenses: expensesData
+        expenses: expensesData,
+        receipts: receiptsData
     };
     let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
     let link = document.createElement('a');
@@ -4049,32 +4040,55 @@ window.handleRestoreBackup = function(event) {
     reader.onload = async function(e) {
         try {
             let backupData = JSON.parse(e.target.result);
-            if(!backupData.sales || !backupData.products || !backupData.customers || !backupData.expenses) {
+            if(!Array.isArray(backupData.sales) || !Array.isArray(backupData.products) ||
+               !Array.isArray(backupData.customers) || !Array.isArray(backupData.expenses) ||
+               (backupData.receipts !== undefined && !Array.isArray(backupData.receipts))) {
                 showToast("ឯកសារ Backup មិនត្រឹមត្រូវទេ!", "error");
                 return;
             }
+            if (!Array.isArray(backupData.receipts)) backupData.receipts = [];
 
             if(confirm("តើអ្នកពិតជាចង់បញ្ចូលទិន្នន័យពី File នេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ថយក្រោយបានទេ!")) {
                 showToast("កំពុងសម្អាតទិន្នន័យចាស់ និងបញ្ជូលទិន្នន័យថ្មី...", "success");
                 
                 // 1. លុបទិន្នន័យចាស់ចេញពី Supabase ឱ្យអស់សិន
-                await db.from(TABLE_SALES).delete().neq('id', 0);
-                await db.from(TABLE_PRODUCTS).delete().neq('id', 0);
-                await db.from(TABLE_EXPENSES).delete().neq('id', 0);
+                const { error: salesDeleteError } = await db.from(TABLE_SALES).delete().neq('id', 0);
+                if (salesDeleteError) throw salesDeleteError;
+                const { error: productsDeleteError } = await db.from(TABLE_PRODUCTS).delete().neq('id', 0);
+                if (productsDeleteError) throw productsDeleteError;
+                const { error: expensesDeleteError } = await db.from(TABLE_EXPENSES).delete().neq('id', 0);
+                if (expensesDeleteError) throw expensesDeleteError;
+                const { error: receiptsDeleteError } = await db.from(TABLE_RECEIPTS).delete().neq('id', 0);
+                if (receiptsDeleteError) throw receiptsDeleteError;
                 
                 // 🌟 ប្រើឈ្មោះ column 'customer_name' ជំនួស 'id' ដើម្បីការពារ Error 🌟
-                await db.from(TABLE_CUSTOMERS).delete().neq('customer_name', 'DummyNameToForceDeleteAll');
+                const { error: customersDeleteError } = await db.from(TABLE_CUSTOMERS).delete().neq('customer_name', 'DummyNameToForceDeleteAll');
+                if (customersDeleteError) throw customersDeleteError;
 
                 // 2. បញ្ចូលទិន្នន័យថ្មី
-                if(backupData.products.length > 0) await db.from(TABLE_PRODUCTS).insert(backupData.products);
-                if(backupData.customers.length > 0) await db.from(TABLE_CUSTOMERS).insert(backupData.customers);
-                if(backupData.expenses.length > 0) await db.from(TABLE_EXPENSES).insert(backupData.expenses);
+                if(backupData.products.length > 0) {
+                    const { error } = await db.from(TABLE_PRODUCTS).insert(backupData.products);
+                    if (error) throw error;
+                }
+                if(backupData.customers.length > 0) {
+                    const { error } = await db.from(TABLE_CUSTOMERS).insert(backupData.customers);
+                    if (error) throw error;
+                }
+                if(backupData.expenses.length > 0) {
+                    const { error } = await db.from(TABLE_EXPENSES).insert(backupData.expenses);
+                    if (error) throw error;
+                }
+                if(backupData.receipts.length > 0) {
+                    const { error } = await db.from(TABLE_RECEIPTS).insert(backupData.receipts);
+                    if (error) throw error;
+                }
                 
                 // សម្រាប់ Sales Data ត្រូវបំបែកជាដុំតូចៗ (Batches) បើវាមានច្រើន
                 let chunkSize = 500;
                 for (let i = 0; i < backupData.sales.length; i += chunkSize) {
                     let chunk = backupData.sales.slice(i, i + chunkSize);
-                    await db.from(TABLE_SALES).insert(chunk);
+                    const { error } = await db.from(TABLE_SALES).insert(chunk);
+                    if (error) throw error;
                 }
 
                 showToast("ទាញទិន្នន័យត្រឡប់មកវិញ (Restore) ជោគជ័យ!", "success");
@@ -4082,7 +4096,7 @@ window.handleRestoreBackup = function(event) {
             }
         } catch (error) {
             console.error(error);
-            showToast("មានកំហុសក្នុងការអានឯកសារ Backup!", "error");
+            showToast("Restore បរាជ័យ។ សូមពិនិត្យ Console និងទិន្នន័យមុនសាកល្បងម្ដងទៀត។", "error");
         }
         event.target.value = ''; // Reset file input
     };
