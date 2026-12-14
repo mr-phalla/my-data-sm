@@ -46,12 +46,37 @@ Token ចាស់ធ្លាប់នៅក្នុង JavaScript របស�
 រត់ពី PowerShell នៅក្នុង Folder របស់កម្មវិធី៖
 
 ```powershell
-npx supabase db push
+npx supabase db push --remote
 npx supabase functions deploy send-telegram
 npx supabase functions deploy client-sales-history
+npx supabase functions deploy telegram-bot
 ```
 
 `SUPABASE_SERVICE_ROLE_KEY` សម្រាប់ Function ស្វែងរកភ្ញៀវ ត្រូវទុកនៅ Supabase Server ប៉ុណ្ណោះ—កុំដាក់ក្នុង `app.js`។
+
+### Telegram Bot Menu
+
+`telegram-bot` ប្រើមីនុយ `/start` សម្រាប់:
+
+- ប្រវត្តិអតិថិជនតាមឈ្មោះ/លេខទូរស័ព្ទ និងកាលបរិច្ឆេទ
+- របាយការណ៍លក់ថ្ងៃនេះ
+- សរុបបំណុល
+- ស្វែងរកអតិថិជន
+- របាយការណ៍លក់ប្រចាំខែ
+
+ក្នុង Supabase → **Edge Functions → Secrets** បន្ថែម:
+
+- `TELEGRAM_WEBHOOK_SECRET`: អក្សរសម្ងាត់សម្រាប់បញ្ជាក់ថា update មកពី Telegram
+- `TELEGRAM_CHAT_ID`: Chat ID ដែល Bot អនុញ្ញាតឲ្យប្រើ
+
+ក្រោយ Deploy Function រួច ដាក់ទិន្នន័យ Webhook ដោយប្រើ Bot token និង secret:
+
+```text
+https://api.telegram.org/bot<BOT_TOKEN>/setWebhook?url=https://<PROJECT_REF>.supabase.co/functions/v1/telegram-bot&secret_token=<TELEGRAM_WEBHOOK_SECRET>
+```
+
+បើក URL ខាងលើក្នុង Browser មួយភ្លាម។ លទ្ធផលត្រូវមាន `"ok":true`។
+Bot នឹងឆ្លើយតបតែ Chat ID ដែលមានក្នុង `TELEGRAM_CHAT_ID` ប៉ុណ្ណោះ។
 
 ## Backup និង Restore
 
