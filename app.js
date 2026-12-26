@@ -2340,6 +2340,7 @@ window.saveEditedSale = async function() {
     } else { 
         showToast("កែប្រែជោគជ័យ!", "success"); 
         closeModal('editSaleModal'); 
+        closeModal('invoiceDetailModal');
         
         // Refresh ដើម្បីឱ្យវាលោតចូលបញ្ជីជំពាក់វិញ
         await refreshAllData(); 
@@ -2359,7 +2360,13 @@ window.deleteSaleEntry = async function(id) {
 
     if(confirm("តើអ្នកពិតជាចង់លុបទិន្នន័យនេះមែនទេ?")) { 
         const { error } = await db.from(TABLE_SALES).delete().eq('id', id); 
-        if(error) { showToast("លុបបរាជ័យ!", "error"); } else { showToast("លុបជោគជ័យ!", "success"); await refreshAllData(); } 
+        if(error) {
+            showToast("លុបបរាជ័យ!", "error");
+        } else {
+            showToast("លុបជោគជ័យ!", "success");
+            closeModal('invoiceDetailModal');
+            await refreshAllData();
+        }
     } 
 }
 
