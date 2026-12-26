@@ -36,19 +36,24 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(405, { error: "Method not allowed" });
   }
 
-  let payload: { phone?: unknown };
+  let payload: { action?: unknown; customerName?: unknown; phone?: unknown };
   try {
     payload = await request.json();
   } catch {
     return jsonResponse(400, { error: "Invalid JSON body" });
   }
-  if (typeof payload.phone !== "string") {
-    return jsonResponse(400, { error: "A phone number is required" });
+  const listCustomers = payload.action === "list_customers";
+  const customerName = typeof payload.customerName === "string"
+    ? payload.customerName.trim()
+    : "";
+  const phone = typeof payload.phone === "string"
+    ? normalizePhone(payload.phone)
+    : "";
+  if (!listCustomers && !customerName && !/^\d{8,9}$/.test(phone)) {
+    return jsonResponse(400, { error: "Enter a customer name or valid phone number" });
   }
-
-  const phone = normalizePhone(payload.phone);
-  if (!/^\d{8,9}$/.test(phone)) {
-    return jsonResponse(400, { error: "Enter a valid phone number" });
+  if (customerName.length > 100) {
+    return jsonResponse(400, { error: "Customer name is too long" });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -76,9 +81,36 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(429, { error: "Too many searches. Try again in a minute." });
   }
 
+  if (listCustomers) {
+    const customers: string[] = [];
+    const pageSize = 1000;
+    let from = 0;
+    while (true) {
+      const { data, error: customersError } = await supabase
+        .from("customer_name")
+        .select("customer_name")
+        .order("customer_name")
+        .range(from, from + pageSize - 1);
+      if (customersError) {
+        console.error("Client portal customer names lookup failed:", customersError.message);
+        return jsonResponse(500, { error: "Could not load customer names" });
+      }
+
+      (data || []).forEach((customer) => {
+        if (typeof customer.customer_name === "string" && customer.customer_name.trim()) {
+          customers.push(customer.customer_name.trim());
+        }
+      });
+      if (!data || data.length < pageSize) break;
+      from += pageSize;
+    }
+    return jsonResponse(200, { customers: Array.from(new Set(customers)) });
+  }
+
+  const lookupName = customerName.length > 0;
   const { data: sales, error: lookupError } = await supabase.rpc(
-    "client_sales_history_by_phone",
-    { p_phone: phone },
+    lookupName ? "client_sales_history_by_name" : "client_sales_history_by_phone",
+    lookupName ? { p_customer_name: customerName } : { p_phone: phone },
   );
   if (lookupError) {
     console.error("Client portal history lookup failed:", lookupError.message);

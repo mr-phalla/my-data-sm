@@ -930,8 +930,23 @@
       </div>
       <div class="panel">
           <div class="client-search-controls">
+              <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px;">
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                      <input type="radio" name="clientSearchMode" value="phone" checked onchange="toggleClientSearchMode()"> ស្វែងរកតាមលេខទូរស័ព្ទ
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                      <input type="radio" name="clientSearchMode" value="name" onchange="toggleClientSearchMode()"> ស្វែងរកតាមឈ្មោះ (Dropdown)
+                  </label>
+              </div>
               <div class="client-search-row">
-                  <div class="search-box" style="flex: 1;"><i class='bx bx-search'></i><input type="tel" inputmode="tel" autocomplete="tel" id="clientSearchInput" placeholder="សូមបញ្ចូលលេខទូរស័ព្ទរបស់អ្នក..." style="width: 100%; padding: 12px 14px 12px 40px; font-size: 15px;" onkeypress="if(event.key === 'Enter') searchClientPortal()"></div>
+                  <label id="clientPhoneSearchGroup" style="display: flex; flex-direction: column; gap: 6px;">បញ្ចូលលេខទូរស័ព្ទអតិថិជន
+                      <input type="tel" inputmode="tel" autocomplete="tel" id="clientSearchInput" class="form-input" placeholder="បញ្ចូលលេខទូរស័ព្ទ..." onkeypress="if(event.key === 'Enter') searchClientPortal()">
+                  </label>
+                  <label id="clientNameSearchGroup" style="display: none; flex-direction: column; gap: 6px;">ជ្រើសរើសឈ្មោះអតិថិជន
+                      <select id="clientCustomerSelect" class="form-input">
+                          <option value="">-- កំពុងទាញយកបញ្ជីអតិថិជន --</option>
+                      </select>
+                  </label>
                   <button class="btn primary" onclick="searchClientPortal()" style="padding: 12px 24px;">ស្វែងរក</button>
               </div>
               <div class="client-date-row">
@@ -942,7 +957,7 @@
               </div>
           </div>
           <div id="clientResultContainer">
-              <div class="text-center muted pt-4 pb-4"><i class='bx bx-receipt' style="font-size: 40px; color: var(--line); margin-bottom: 10px; display: block;"></i>សូមបញ្ចូលលេខទូរស័ព្ទ ដើម្បីទាញយកទិន្នន័យ...</div>
+              <div class="text-center muted pt-4 pb-4"><i class='bx bx-receipt' style="font-size: 40px; color: var(--line); margin-bottom: 10px; display: block;"></i>សូមជ្រើសរើសរបៀបស្វែងរក និងបញ្ចូលព័ត៌មានអតិថិជន...</div>
           </div>
       </div>
     </section>
@@ -1556,6 +1571,6 @@
         </div>
     </div>
 </div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
