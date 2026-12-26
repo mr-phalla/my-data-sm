@@ -239,8 +239,9 @@ window.handleLogout = async function() {
 window.onload = async function() {
   const urlParams = new URLSearchParams(window.location.search);
   const isClientView = urlParams.get('view') === 'client';
+  const isStaffView = urlParams.get('view') === 'staff';
 
-  if (isClientView) {
+  if (isClientView || isStaffView) {
     document.body.classList.add('client-view');
     document.getElementById('customLoginModal').style.display = 'none';
     if(document.getElementById('adminSidebar')) document.getElementById('adminSidebar').style.display = 'none';
@@ -250,8 +251,8 @@ window.onload = async function() {
     document.getElementById('mainView').style.padding = '0';
     document.getElementById('mainView').style.width = '100%';
     
-    openTab('clientSearchTab');
-    await loadClientPortalCustomers();
+    openTab(isStaffView ? 'staffSearchTab' : 'clientSearchTab');
+    if (isStaffView) await loadStaffCustomerNames();
   } else {
     document.getElementById('customLoginModal').style.display = 'flex';
     document.getElementById('appShell').style.display = 'none';
@@ -3677,66 +3678,57 @@ window.copyClientLink = function() {
     if(navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(clientUrl).then(() => showToast("បាន Copy Link ម៉ូយ!", "success")); } else { prompt("Copy Link ខាងក្រោមនេះផ្ញើឲ្យម៉ូយ:", clientUrl); } 
 };
 
-window.toggleClientSearchMode = function() {
-    const mode = document.querySelector('input[name="clientSearchMode"]:checked').value;
-    document.getElementById('clientNameSearchGroup').style.display = mode === 'name' ? 'flex' : 'none';
-    document.getElementById('clientPhoneSearchGroup').style.display = mode === 'phone' ? 'flex' : 'none';
+window.copyStaffLink = function() {
+    let currentUrl = window.location.href.split('?')[0];
+    let staffUrl = currentUrl + "?view=staff";
+    if(navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(staffUrl).then(() => showToast("បាន Copy Link ក្រុមការងារ!", "success")); } else { prompt("Copy Link នេះផ្ញើឲ្យក្រុមការងារ:", staffUrl); }
 };
 
-async function loadClientPortalCustomers() {
+async function loadStaffCustomerNames() {
     const { data: result, error } = await db.functions.invoke('client-sales-history', {
-        body: { action: 'list_customers' }
+        body: { action: 'list_staff_customer_names' }
     });
-    const container = document.getElementById('clientResultContainer');
-
+    const input = document.getElementById('staffSearchInput');
+    const container = document.getElementById('staffResultContainer');
     if (error) {
-        console.error("Client names lookup failed:", error);
-        document.getElementById('clientCustomerSelect').options[0].textContent = '-- មិនអាចទាញបញ្ជីឈ្មោះបាន --';
-        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);">មិនអាចទាញយកបញ្ជីឈ្មោះបានទេ។ សូមព្យាយាមម្ដងទៀត ឬស្វែងរកតាមលេខទូរស័ព្ទ។</div>';
+        console.error("Staff customer names lookup failed:", error);
+        input.placeholder = 'មិនអាចទាញបញ្ជីឈ្មោះបាន';
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);">មិនអាចទាញបញ្ជីអតិថិជនបានទេ។</div>';
+        return;
+    }
+    if (!Array.isArray(result && result.customers)) {
+        console.error("Staff customer names lookup returned an invalid response.");
+        input.placeholder = 'មិនអាចទាញបញ្ជីឈ្មោះបាន';
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);">ទម្រង់បញ្ជីអតិថិជនមិនត្រឹមត្រូវទេ។</div>';
         return;
     }
 
-    if (!Array.isArray(result && result.customers)) {
-        console.error("Client names lookup returned an invalid response.");
-        document.getElementById('clientCustomerSelect').options[0].textContent = '-- មិនអាចទាញបញ្ជីឈ្មោះបាន --';
-        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);">បញ្ជីឈ្មោះមិនមានទម្រង់ត្រឹមត្រូវទេ។ សូមស្វែងរកតាមលេខទូរស័ព្ទ។</div>';
-        return;
-    }
-    const customerSelect = document.getElementById('clientCustomerSelect');
-    customerSelect.replaceChildren(new Option('-- សូមជ្រើសរើសឈ្មោះ --', ''));
+    const names = document.getElementById('staffCustomerNames');
+    names.replaceChildren();
     result.customers.forEach(name => {
         if (typeof name !== 'string' || !name.trim()) return;
         const option = document.createElement('option');
-        option.value = name;
-        option.textContent = name;
-        customerSelect.appendChild(option);
+        option.value = name.trim();
+        names.appendChild(option);
     });
-    if (result.customers.length === 0) {
-        customerSelect.options[0].textContent = '-- មិនទាន់មានអតិថិជនក្នុងបញ្ជី --';
-    }
+    if (names.options.length === 0) input.placeholder = 'មិនទាន់មានអតិថិជនក្នុងបញ្ជី';
 }
 
 window.searchClientPortal = async function() {
-    const mode = document.querySelector('input[name="clientSearchMode"]:checked').value;
-    const selectedName = mode === 'name'
-        ? document.getElementById('clientCustomerSelect').value.trim()
-        : '';
-    let kw = mode === 'name'
-        ? selectedName
-        : document.getElementById('clientSearchInput').value.trim();
+    let kw = document.getElementById('clientSearchInput').value.trim();
     let startDate = document.getElementById('clientStartDate').value;
     let endDate = document.getElementById('clientEndDate').value;
     let container = document.getElementById('clientResultContainer');
     
     if(!kw) {
-        container.innerHTML = '<div class="text-center muted pt-4 pb-4"><i class="bx bx-receipt" style="font-size: 40px; color: var(--line); margin-bottom: 10px; display: block;"></i>សូមជ្រើសរើសឈ្មោះ ឬបញ្ចូលលេខទូរស័ព្ទរបស់អ្នក...</div>';
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4"><i class="bx bx-receipt" style="font-size: 40px; color: var(--line); margin-bottom: 10px; display: block;"></i>សូមបញ្ចូលលេខទូរស័ព្ទរបស់អ្នក...</div>';
         return;
     }
 
     container.innerHTML = '<div class="text-center muted pt-4 pb-4">កំពុងស្វែងរក...</div>';
 
     const { data: result, error } = await db.functions.invoke('client-sales-history', {
-        body: mode === 'name' ? { customerName: kw } : { phone: kw }
+        body: { phone: kw }
     });
 
     if (error) {
@@ -3748,7 +3740,7 @@ window.searchClientPortal = async function() {
     let allMySales = Array.isArray(result && result.sales) ? result.sales : [];
 
     if(allMySales.length === 0) {
-        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);"><i class="bx bx-error-circle" style="font-size: 40px; margin-bottom: 10px; display: block;"></i>រកមិនឃើញទិន្នន័យទេ! សូមជ្រើសឈ្មោះពី Dropdown ឬពិនិត្យលេខទូរស័ព្ទម្តងទៀត។</div>';
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);"><i class="bx bx-error-circle" style="font-size: 40px; margin-bottom: 10px; display: block;"></i>រកមិនឃើញទិន្នន័យទេ! សូមពិនិត្យលេខទូរស័ព្ទម្តងទៀត។</div>';
         return;
     }
 
@@ -3837,6 +3829,58 @@ window.searchClientPortal = async function() {
         <div class="stat-card" style="padding: 15px; border-color: var(--danger-bg); background: rgba(239,68,68,0.02);"><div><span>បំណុលកំពុងជំពាក់</span><strong style="font-size:20px; color:var(--danger);">${money(totalDebt)}</strong></div></div>
     </div><h3 style="margin-bottom: 10px; font-size: 15px;">ប្រវត្តិទិញទំនិញរបស់អ្នក៖</h3>`;
     container.innerHTML = summaryHtml + html;
+};
+
+window.clearStaffCustomerResult = function() {
+    const container = document.getElementById('staffResultContainer');
+    container.innerHTML = '<div class="text-center muted pt-4 pb-4">ជ្រើសអតិថិជនពី Dropdown ដើម្បីមើលព័ត៌មាន...</div>';
+};
+
+window.searchStaffCustomerDetails = async function() {
+    const query = document.getElementById('staffSearchInput').value.trim();
+    const container = document.getElementById('staffResultContainer');
+    if (!query) {
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4">វាយឈ្មោះអតិថិជនដើម្បីបង្ហាញជម្រើស...</div>';
+        return;
+    }
+
+    const isListedCustomer = Array.from(document.getElementById('staffCustomerNames').options)
+        .some(option => option.value.trim().toLowerCase() === query.toLowerCase());
+    if (!isListedCustomer) {
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);">សូមវាយឈ្មោះ ហើយជ្រើសឈ្មោះអតិថិជនពី Dropdown។</div>';
+        return;
+    }
+
+    container.innerHTML = '<div class="text-center muted pt-4 pb-4">កំពុងទាញព័ត៌មានអតិថិជន...</div>';
+    const { data: result, error } = await db.functions.invoke('client-sales-history', {
+        body: { action: 'staff_customer_details', customerName: query }
+    });
+    if (error) {
+        console.error("Staff customer details lookup failed:", error);
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);">មិនអាចស្វែងរកព័ត៌មានអតិថិជនបានទេ។ សូមព្យាយាមម្ដងទៀត។</div>';
+        return;
+    }
+
+    const customers = Array.isArray(result && result.customers) ? result.customers : [];
+    if (customers.length === 0) {
+        container.innerHTML = '<div class="text-center muted pt-4 pb-4" style="color:var(--danger);">រកមិនឃើញព័ត៌មានអតិថិជនទេ។</div>';
+        return;
+    }
+
+    container.innerHTML = customers.map(customer => {
+        const details = [
+            ['ឈ្មោះ', customer.customer_name],
+            ['លេខទូរស័ព្ទ', customer.phone],
+            ['អាសយដ្ឋាន', customer.address],
+            ['ប្រភេទដំណាំ', customer.crop_type]
+        ].map(([label, value]) => `
+            <div class="staff-customer-detail">
+                <small class="muted">${label}</small>
+                <div><b>${esc(value || '-')}</b></div>
+            </div>`).join('');
+
+        return `<div class="staff-customer-grid">${details}</div>`;
+    }).join('');
 };
 
 window.handleGlobalSearch = function(event) {

@@ -42,18 +42,19 @@ Deno.serve(async (request: Request) => {
   } catch {
     return jsonResponse(400, { error: "Invalid JSON body" });
   }
-  const listCustomers = payload.action === "list_customers";
+  const listStaffCustomerNames = payload.action === "list_staff_customer_names";
+  const staffCustomerDetails = payload.action === "staff_customer_details";
   const customerName = typeof payload.customerName === "string"
     ? payload.customerName.trim()
     : "";
   const phone = typeof payload.phone === "string"
     ? normalizePhone(payload.phone)
     : "";
-  if (!listCustomers && !customerName && !/^\d{8,9}$/.test(phone)) {
-    return jsonResponse(400, { error: "Enter a customer name or valid phone number" });
+  if (staffCustomerDetails && (customerName.length < 1 || customerName.length > 100)) {
+    return jsonResponse(400, { error: "Enter a valid customer name" });
   }
-  if (customerName.length > 100) {
-    return jsonResponse(400, { error: "Customer name is too long" });
+  if (!listStaffCustomerNames && !staffCustomerDetails && !/^\d{8,9}$/.test(phone)) {
+    return jsonResponse(400, { error: "Enter a valid phone number" });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -81,18 +82,18 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(429, { error: "Too many searches. Try again in a minute." });
   }
 
-  if (listCustomers) {
+  if (listStaffCustomerNames) {
     const customers: string[] = [];
     const pageSize = 1000;
     let from = 0;
     while (true) {
-      const { data, error: customersError } = await supabase
+      const { data, error: namesError } = await supabase
         .from("customer_name")
         .select("customer_name")
         .order("customer_name")
         .range(from, from + pageSize - 1);
-      if (customersError) {
-        console.error("Client portal customer names lookup failed:", customersError.message);
+      if (namesError) {
+        console.error("Staff customer names lookup failed:", namesError.message);
         return jsonResponse(500, { error: "Could not load customer names" });
       }
 
@@ -107,10 +108,21 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(200, { customers: Array.from(new Set(customers)) });
   }
 
-  const lookupName = customerName.length > 0;
+  if (staffCustomerDetails) {
+    const { data: customers, error: detailsError } = await supabase.rpc(
+      "client_staff_customer_details",
+      { p_customer_name: customerName },
+    );
+    if (detailsError) {
+      console.error("Staff customer details lookup failed:", detailsError.message);
+      return jsonResponse(500, { error: "Could not load customer details" });
+    }
+    return jsonResponse(200, { customers: Array.isArray(customers) ? customers : [] });
+  }
+
   const { data: sales, error: lookupError } = await supabase.rpc(
-    lookupName ? "client_sales_history_by_name" : "client_sales_history_by_phone",
-    lookupName ? { p_customer_name: customerName } : { p_phone: phone },
+    "client_sales_history_by_phone",
+    { p_phone: phone },
   );
   if (lookupError) {
     console.error("Client portal history lookup failed:", lookupError.message);

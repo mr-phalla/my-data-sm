@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StockFlow - ស្រែមាស Sales CRM</title>
   <link rel="icon" href="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" type="image/png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
@@ -854,12 +854,17 @@
 
           <!-- ៣. Client Portal -->
           <div class="panel">
-              <div class="panel-head border-bottom pb-3 mb-4"><h3><i class='bx bx-link'></i> តំណភ្ជាប់សម្រាប់អតិថិជន</h3></div>
-              <div style="display: flex; align-items: flex-start; gap: 20px;">
-                  <div class="icon-btn-round" style="width: 50px; height: 50px; background: rgba(79, 70, 229, 0.1); color: var(--primary); font-size: 24px; border: none;"><i class='bx bx-world'></i></div>
-                  <div>
-                      <p class="muted mb-3" style="font-size: 13px; line-height: 1.5;">ចម្លង Link នេះផ្ញើជូនអតិថិជន ដើម្បីឲ្យពួកគេអាចស្វែងរក និងមើលប្រវត្តិវិក្កយបត្រជំពាក់ដោយខ្លួនឯងបានតាមទូរស័ព្ទ។</p>
-                      <button class="btn secondary" onclick="copyClientLink()"><i class='bx bx-copy'></i> Copy Link ផ្ញើឱ្យម៉ូយ</button>
+              <div class="panel-head border-bottom pb-3 mb-4"><h3><i class='bx bx-link'></i> តំណភ្ជាប់សម្រាប់ម៉ូយ និងក្រុមការងារ</h3></div>
+              <div class="portal-link-grid">
+                  <div class="portal-link-card">
+                      <b><i class='bx bx-user'></i> Link សម្រាប់ម៉ូយ</b>
+                      <p class="muted mb-3">ឱ្យម៉ូយស្វែងរកប្រវត្តិដោយលេខទូរស័ព្ទ។</p>
+                      <button class="btn secondary" onclick="copyClientLink()"><i class='bx bx-copy'></i> Copy Link ម៉ូយ</button>
+                  </div>
+                  <div class="portal-link-card">
+                      <b><i class='bx bx-group'></i> Link សម្រាប់ក្រុមការងារ</b>
+                      <p class="muted mb-3">វាយឈ្មោះ ជ្រើសពី Dropdown ហើយមើលឈ្មោះ លេខទូរស័ព្ទ អាសយដ្ឋាន និងប្រភេទដំណាំ។</p>
+                      <button class="btn secondary" onclick="copyStaffLink()"><i class='bx bx-copy'></i> Copy Link ក្រុមការងារ</button>
                   </div>
               </div>
           </div>
@@ -922,7 +927,7 @@
     </section>
     
     <!-- ================= TAB: Client Portal ================= -->
-    <section id="clientSearchTab" class="tab-content" style="max-width: 700px; margin: 0 auto; padding-top: 50px;">
+    <section id="clientSearchTab" class="tab-content portal-page" style="max-width: 700px; margin: 0 auto; padding-top: 50px;">
       <div style="text-align: center; margin-bottom: 30px;">
           <img src="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" alt="Logo" style="width: 70px; height: 70px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); background: white; padding: 4px;">
           <h2 style="margin: 15px 0 5px; color: var(--text);">StockFlow - ស្រែមាស ចំការលើ</h2>
@@ -930,22 +935,9 @@
       </div>
       <div class="panel">
           <div class="client-search-controls">
-              <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px;">
-                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                      <input type="radio" name="clientSearchMode" value="phone" checked onchange="toggleClientSearchMode()"> ស្វែងរកតាមលេខទូរស័ព្ទ
-                  </label>
-                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                      <input type="radio" name="clientSearchMode" value="name" onchange="toggleClientSearchMode()"> ស្វែងរកតាមឈ្មោះ (Dropdown)
-                  </label>
-              </div>
               <div class="client-search-row">
-                  <label id="clientPhoneSearchGroup" style="display: flex; flex-direction: column; gap: 6px;">បញ្ចូលលេខទូរស័ព្ទអតិថិជន
+                  <label style="display: flex; flex-direction: column; gap: 6px;">បញ្ចូលលេខទូរស័ព្ទរបស់អ្នក
                       <input type="tel" inputmode="tel" autocomplete="tel" id="clientSearchInput" class="form-input" placeholder="បញ្ចូលលេខទូរស័ព្ទ..." onkeypress="if(event.key === 'Enter') searchClientPortal()">
-                  </label>
-                  <label id="clientNameSearchGroup" style="display: none; flex-direction: column; gap: 6px;">ជ្រើសរើសឈ្មោះអតិថិជន
-                      <select id="clientCustomerSelect" class="form-input">
-                          <option value="">-- កំពុងទាញយកបញ្ជីអតិថិជន --</option>
-                      </select>
                   </label>
                   <button class="btn primary" onclick="searchClientPortal()" style="padding: 12px 24px;">ស្វែងរក</button>
               </div>
@@ -956,8 +948,30 @@
                   <input type="date" id="clientEndDate" class="form-input" style="width: auto; padding: 8px;">
               </div>
           </div>
-          <div id="clientResultContainer">
-              <div class="text-center muted pt-4 pb-4"><i class='bx bx-receipt' style="font-size: 40px; color: var(--line); margin-bottom: 10px; display: block;"></i>សូមជ្រើសរើសរបៀបស្វែងរក និងបញ្ចូលព័ត៌មានអតិថិជន...</div>
+          <div id="clientResultContainer" class="portal-results">
+              <div class="text-center muted pt-4 pb-4"><i class='bx bx-receipt' style="font-size: 40px; color: var(--line); margin-bottom: 10px; display: block;"></i>សូមបញ្ចូលលេខទូរស័ព្ទ ដើម្បីមើលប្រវត្តិទិញ...</div>
+          </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB: Staff Customer Search ================= -->
+    <section id="staffSearchTab" class="tab-content portal-page" style="max-width: 700px; margin: 0 auto; padding-top: 50px;">
+      <div style="text-align: center; margin-bottom: 30px;">
+          <img src="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" alt="Logo" style="width: 70px; height: 70px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); background: white; padding: 4px;">
+          <h2 style="margin: 15px 0 5px; color: var(--text);">StockFlow - សម្រាប់ក្រុមការងារ</h2>
+          <p class="muted">ស្វែងរកព័ត៌មានអតិថិជន</p>
+      </div>
+      <div class="panel">
+          <p class="muted" style="margin: 0 0 12px;">ស្វែងរកឈ្មោះ ហើយជ្រើសអតិថិជនពី Dropdown ដើម្បីមើលព័ត៌មានទំនាក់ទំនង និងប្រភេទដំណាំ។</p>
+          <div class="client-search-row">
+              <label style="display: flex; flex-direction: column; gap: 6px;">ស្វែងរកឈ្មោះអតិថិជន
+                  <input type="text" id="staffSearchInput" list="staffCustomerNames" class="form-input" autocomplete="off" placeholder="វាយឈ្មោះដើម្បីបង្ហាញជម្រើស..." oninput="clearStaffCustomerResult()" onchange="searchStaffCustomerDetails()">
+                  <datalist id="staffCustomerNames"></datalist>
+              </label>
+              <button class="btn primary" onclick="searchStaffCustomerDetails()" style="padding: 12px 24px;">ជ្រើសរើស</button>
+          </div>
+          <div id="staffResultContainer" class="portal-results">
+              <div class="text-center muted pt-4 pb-4">ព័ត៌មានអតិថិជនដែលបានជ្រើសរើសនឹងបង្ហាញនៅទីនេះ...</div>
           </div>
       </div>
     </section>
@@ -1571,6 +1585,6 @@
         </div>
     </div>
 </div>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
