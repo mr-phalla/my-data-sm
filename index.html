@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StockFlow - ស្រែមាស Sales CRM</title>
   <link rel="icon" href="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
@@ -451,7 +451,11 @@
                 <label class="span-2">អតិថិជន<input type="text" id="customerInput" list="customerListOptions" placeholder="ស្វែងរកអតិថិជន..." onchange="onCustomerSelect()" class="form-input"></label>
                 <label>លេខទូរស័ព្ទ<input type="text" id="phone" class="form-input"></label>
                 <label>អាសយដ្ឋាន<input type="text" id="address" class="form-input"></label>
-                <label>ប្រភេទដំណាំ
+                <div class="sale-crop-picker">
+                    <div class="sale-crop-picker-head">
+                        <label for="saleCropType">ប្រភេទដំណាំ</label>
+                        <button id="saleCustomerCropButton" type="button" class="sale-crop-more-button" aria-controls="saleCustomerCropMenu" aria-expanded="false" hidden onclick="toggleSaleCustomerCropMenu(event)">ដំណាំផ្សេងៗ</button>
+                    </div>
                     <select id="saleCropType" class="form-input" onchange="handleCropTypeChange(this, 'lblSaleSize', 'saleCropSize')">
                         <option value="">មិនបញ្ជាក់</option>
                         <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
@@ -462,7 +466,8 @@
                         <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
                         <option value="ផ្សេងៗ">ផ្សេងៗ</option>
                     </select>
-                </label>
+                    <div id="saleCustomerCropMenu" class="sale-crop-choice-menu" hidden></div>
+                </div>
                 <label id="lblSaleSize" class="span-2">ទំហំ/ចំនួនដាំដុះ<input type="text" id="saleCropSize" class="form-input" placeholder="ឧ. 10 ហិកតា ឬ 500 ដើម"></label>
               </div>
               
@@ -1662,6 +1667,6 @@
         </div>
     </div>
 </div>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

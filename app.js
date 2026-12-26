@@ -10,6 +10,7 @@ const TABLE_EXPENSES = 'expenses';
 const TABLE_RECEIPTS = 'receipts'; // 🌟 បន្ថែមថ្មី
 
 let customersData = [];
+let currentSaleCustomerCrops = [];
 let productsData = [];
 let salesData = [];
 let expensesData = []; 
@@ -1056,6 +1057,51 @@ window.exportCustomersCSV = function() {
     document.body.removeChild(link); 
 };
 
+function setSaleCustomerCrops(crops) {
+    currentSaleCustomerCrops = crops;
+    const button = document.getElementById('saleCustomerCropButton');
+    const menu = document.getElementById('saleCustomerCropMenu');
+    menu.replaceChildren();
+    menu.hidden = true;
+    button.hidden = crops.length < 2;
+    button.setAttribute('aria-expanded', 'false');
+    if (crops.length < 2) return;
+
+    button.textContent = `ដំណាំផ្សេងៗ (${crops.length - 1})`;
+    crops.slice(1).forEach((crop, index) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'sale-crop-choice';
+        option.addEventListener('click', () => selectSaleCustomerCrop(index + 1));
+
+        const cropName = document.createElement('strong');
+        cropName.textContent = `ដំណាំទី${index + 2} · ${crop.type}`;
+        const cropSize = document.createElement('small');
+        cropSize.textContent = `${getCropSizeLabel(crop.type)}: ${crop.size || '-'}`;
+        option.append(cropName, cropSize);
+        menu.appendChild(option);
+    });
+}
+
+window.toggleSaleCustomerCropMenu = function(event) {
+    event.preventDefault();
+    const button = document.getElementById('saleCustomerCropButton');
+    const menu = document.getElementById('saleCustomerCropMenu');
+    menu.hidden = !menu.hidden;
+    button.setAttribute('aria-expanded', String(!menu.hidden));
+};
+
+window.selectSaleCustomerCrop = function(index) {
+    const crop = currentSaleCustomerCrops[index];
+    if (!crop) return;
+    const select = document.getElementById('saleCropType');
+    select.value = crop.type;
+    handleCropTypeChange(select, 'lblSaleSize', 'saleCropSize');
+    document.getElementById('saleCropSize').value = crop.size || '';
+    document.getElementById('saleCustomerCropMenu').hidden = true;
+    document.getElementById('saleCustomerCropButton').setAttribute('aria-expanded', 'false');
+};
+
 window.onCustomerSelect = function() {
   let val = String(document.getElementById('customerInput').value).trim();
   let found = customersData.find(c => c && String(c.name).toLowerCase() === val.toLowerCase());
@@ -1065,6 +1111,12 @@ window.onCustomerSelect = function() {
   let iconBox = assistantBox ? assistantBox.querySelector('i') : null; 
 
   if (found) { 
+      const customerCrops = [
+          { type: found.crop, size: found.crop_size },
+          { type: found.crop2, size: found.crop_size2 },
+          { type: found.crop3, size: found.crop_size3 }
+      ].filter(crop => crop.type);
+      setSaleCustomerCrops(customerCrops);
       document.getElementById('phone').value = found.phone || ""; 
       document.getElementById('address').value = found.address || ""; 
       
@@ -1154,6 +1206,7 @@ window.onCustomerSelect = function() {
       }
 
   } else {
+      setSaleCustomerCrops([]);
       document.getElementById('phone').value = ""; 
       document.getElementById('address').value = ""; 
       if(document.getElementById('saleCropType')) document.getElementById('saleCropType').value = "";
@@ -1628,6 +1681,7 @@ window.saveData = async function() {
     if(document.getElementById('address')) document.getElementById('address').value = '';
     if(document.getElementById('saleCropType')) document.getElementById('saleCropType').value = ''; 
     if(document.getElementById('saleCropSize')) document.getElementById('saleCropSize').value = ''; 
+    setSaleCustomerCrops([]);
     
     let paymentStatusEl = document.getElementById('paymentStatus');
     if(paymentStatusEl) {
