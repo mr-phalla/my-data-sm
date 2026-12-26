@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StockFlow - ស្រែមាស Sales CRM</title>
   <link rel="icon" href="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
@@ -596,7 +596,7 @@
         <div><h1>អតិថិជន</h1><p class="muted">CRM: តាមដានប្រវត្តិទិញ និងបំណុលរបស់អតិថិជនម្នាក់ៗ។</p></div>
         <div class="heading-actions">
             <button class="btn secondary" onclick="exportCustomersCSV()"><i class='bx bx-export'></i> Export ទិន្នន័យ (CSV)</button>
-            <button class="btn primary" onclick="openModal('customerModal')"><i class='bx bx-plus'></i> បន្ថែមអតិថិជន</button>
+            <button class="btn primary" onclick="openCustomerModal()"><i class='bx bx-plus'></i> បន្ថែមអតិថិជន</button>
         </div>
       </div>
       
@@ -1113,32 +1113,39 @@
                 </select>
             </label>
             <label id="lblNewCropSize">ទំហំ/ចំនួនដាំដុះ<input type="text" id="newCustCropSize" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
-            <label class="span-2">ដំណាំទី២ (បើមាន)
-                <select id="newCustCrop2" class="form-input" onchange="handleCropTypeChange(this, 'lblNewCropSize2', 'newCustCropSize2')">
-                    <option value="">មិនបញ្ជាក់</option>
-                    <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
-                    <option value="ទុរេន">ទុរេន</option>
-                    <option value="ស្រូវ">ស្រូវ</option>
-                    <option value="ពុទ្រា">ពុទ្រា</option>
-                    <option value="តាង៉ែន">តាង៉ែន</option>
-                    <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
-                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
-                </select>
-            </label>
-            <label id="lblNewCropSize2">ទំហំ/ចំនួនដាំដុះ<input type="text" id="newCustCropSize2" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
-            <label class="span-2">ដំណាំទី៣ (បើមាន)
-                <select id="newCustCrop3" class="form-input" onchange="handleCropTypeChange(this, 'lblNewCropSize3', 'newCustCropSize3')">
-                    <option value="">មិនបញ្ជាក់</option>
-                    <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
-                    <option value="ទុរេន">ទុរេន</option>
-                    <option value="ស្រូវ">ស្រូវ</option>
-                    <option value="ពុទ្រា">ពុទ្រា</option>
-                    <option value="តាង៉ែន">តាង៉ែន</option>
-                    <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
-                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
-                </select>
-            </label>
-            <label id="lblNewCropSize3">ទំហំ/ចំនួនដាំដុះ<input type="text" id="newCustCropSize3" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            <div id="newCustCropRow2" class="customer-crop-extra" hidden>
+                <label>ដំណាំទី២
+                    <select id="newCustCrop2" class="form-input" onchange="handleCropTypeChange(this, 'lblNewCropSize2', 'newCustCropSize2')">
+                        <option value="">មិនបញ្ជាក់</option>
+                        <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
+                        <option value="ទុរេន">ទុរេន</option>
+                        <option value="ស្រូវ">ស្រូវ</option>
+                        <option value="ពុទ្រា">ពុទ្រា</option>
+                        <option value="តាង៉ែន">តាង៉ែន</option>
+                        <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
+                        <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                    </select>
+                </label>
+                <label id="lblNewCropSize2">ទំហំ/ចំនួនដាំដុះ<input type="text" id="newCustCropSize2" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            </div>
+            <div id="newCustCropRow3" class="customer-crop-extra" hidden>
+                <label>ដំណាំទី៣
+                    <select id="newCustCrop3" class="form-input" onchange="handleCropTypeChange(this, 'lblNewCropSize3', 'newCustCropSize3')">
+                        <option value="">មិនបញ្ជាក់</option>
+                        <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
+                        <option value="ទុរេន">ទុរេន</option>
+                        <option value="ស្រូវ">ស្រូវ</option>
+                        <option value="ពុទ្រា">ពុទ្រា</option>
+                        <option value="តាង៉ែន">តាង៉ែន</option>
+                        <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
+                        <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                    </select>
+                </label>
+                <label id="lblNewCropSize3">ទំហំ/ចំនួនដាំដុះ<input type="text" id="newCustCropSize3" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            </div>
+            <div class="customer-crop-add-row">
+                <button id="newCustAddCropButton" type="button" class="btn outline small" onclick="addCustomerCropField('newCust')"><i class='bx bx-plus'></i> បន្ថែមដំណាំ</button>
+            </div>
         </div>
         <div class="modal-actions border-top pt-3"><button class="btn secondary" onclick="closeModal('customerModal')">បោះបង់</button><button class="btn primary" onclick="saveNewCustomer()">រក្សាទុក</button></div>
     </div>
@@ -1169,32 +1176,39 @@
                 </select>
             </label>
             <label id="lblEditCropSize">ទំហំ/ចំនួនដាំដុះ<input type="text" id="editCustCropSize" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
-            <label>ដំណាំទី២ (បើមាន)
-                <select id="editCustCrop2" class="form-input" onchange="handleCropTypeChange(this, 'lblEditCropSize2', 'editCustCropSize2')">
-                    <option value="">មិនបញ្ជាក់</option>
-                    <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
-                    <option value="ទុរេន">ទុរេន</option>
-                    <option value="ស្រូវ">ស្រូវ</option>
-                    <option value="ពុទ្រា">ពុទ្រា</option>
-                    <option value="តាង៉ែន">តាង៉ែន</option>
-                    <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
-                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
-                </select>
-            </label>
-            <label id="lblEditCropSize2">ទំហំ/ចំនួនដាំដុះ<input type="text" id="editCustCropSize2" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
-            <label>ដំណាំទី៣ (បើមាន)
-                <select id="editCustCrop3" class="form-input" onchange="handleCropTypeChange(this, 'lblEditCropSize3', 'editCustCropSize3')">
-                    <option value="">មិនបញ្ជាក់</option>
-                    <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
-                    <option value="ទុរេន">ទុរេន</option>
-                    <option value="ស្រូវ">ស្រូវ</option>
-                    <option value="ពុទ្រា">ពុទ្រា</option>
-                    <option value="តាង៉ែន">តាង៉ែន</option>
-                    <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
-                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
-                </select>
-            </label>
-            <label id="lblEditCropSize3">ទំហំ/ចំនួនដាំដុះ<input type="text" id="editCustCropSize3" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            <div id="editCustCropRow2" class="customer-crop-extra" hidden>
+                <label>ដំណាំទី២
+                    <select id="editCustCrop2" class="form-input" onchange="handleCropTypeChange(this, 'lblEditCropSize2', 'editCustCropSize2')">
+                        <option value="">មិនបញ្ជាក់</option>
+                        <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
+                        <option value="ទុរេន">ទុរេន</option>
+                        <option value="ស្រូវ">ស្រូវ</option>
+                        <option value="ពុទ្រា">ពុទ្រា</option>
+                        <option value="តាង៉ែន">តាង៉ែន</option>
+                        <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
+                        <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                    </select>
+                </label>
+                <label id="lblEditCropSize2">ទំហំ/ចំនួនដាំដុះ<input type="text" id="editCustCropSize2" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            </div>
+            <div id="editCustCropRow3" class="customer-crop-extra" hidden>
+                <label>ដំណាំទី៣
+                    <select id="editCustCrop3" class="form-input" onchange="handleCropTypeChange(this, 'lblEditCropSize3', 'editCustCropSize3')">
+                        <option value="">មិនបញ្ជាក់</option>
+                        <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
+                        <option value="ទុរេន">ទុរេន</option>
+                        <option value="ស្រូវ">ស្រូវ</option>
+                        <option value="ពុទ្រា">ពុទ្រា</option>
+                        <option value="តាង៉ែន">តាង៉ែន</option>
+                        <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
+                        <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                    </select>
+                </label>
+                <label id="lblEditCropSize3">ទំហំ/ចំនួនដាំដុះ<input type="text" id="editCustCropSize3" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            </div>
+            <div class="customer-crop-add-row">
+                <button id="editCustAddCropButton" type="button" class="btn outline small" onclick="addCustomerCropField('editCust')"><i class='bx bx-plus'></i> បន្ថែមដំណាំ</button>
+            </div>
         </div>
         <div class="modal-actions border-top pt-3" style="display: flex; justify-content: space-between;">
             <button class="btn outline" style="color: var(--danger); border-color: var(--danger);" onclick="deleteCustomer()"><i class='bx bx-trash'></i> លុបអតិថិជននេះ</button>
@@ -1648,6 +1662,6 @@
         </div>
     </div>
 </div>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

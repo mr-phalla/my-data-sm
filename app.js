@@ -876,6 +876,26 @@ window.saveCustomerPayment = async function() {
     closeModal('customerDetailModal'); 
     await refreshAllData();
 };
+window.openCustomerModal = function() {
+    [2, 3].forEach(index => {
+        const select = document.getElementById(`newCustCrop${index}`);
+        const input = document.getElementById(`newCustCropSize${index}`);
+        select.value = '';
+        input.value = '';
+        document.getElementById(`newCustCropRow${index}`).hidden = true;
+        handleCropTypeChange(select, `lblNewCropSize${index}`, `newCustCropSize${index}`);
+    });
+    document.getElementById('newCustAddCropButton').hidden = false;
+    openModal('customerModal');
+};
+
+window.addCustomerCropField = function(prefix) {
+    const nextIndex = [2, 3].find(index => document.getElementById(`${prefix}CropRow${index}`).hidden);
+    if (!nextIndex) return;
+    document.getElementById(`${prefix}CropRow${nextIndex}`).hidden = false;
+    if (nextIndex === 3) document.getElementById(`${prefix}AddCropButton`).hidden = true;
+};
+
 window.saveNewCustomer = async function() { 
     let name=document.getElementById('newCustName').value; 
     let phone=document.getElementById('newCustPhone').value; 
@@ -919,16 +939,19 @@ window.openEditCustomer = function(name, phone, address, crop, cropSize, crop2, 
         cropSizeInput.value = (cropSize && cropSize !== 'undefined') ? cropSize : '';
     }
 
+    const hasCrop2 = Boolean(crop2 || cropSize2);
+    const hasCrop3 = Boolean(crop3 || cropSize3);
     [
-        ['editCustCrop2', 'lblEditCropSize2', 'editCustCropSize2', crop2, cropSize2],
-        ['editCustCrop3', 'lblEditCropSize3', 'editCustCropSize3', crop3, cropSize3]
-    ].forEach(([selectId, labelId, inputId, cropType, size]) => {
-        const select = document.getElementById(selectId);
-        if (!select) return;
+        [2, crop2, cropSize2, hasCrop2 || hasCrop3],
+        [3, crop3, cropSize3, hasCrop3]
+    ].forEach(([index, cropType, size, visible]) => {
+        const select = document.getElementById(`editCustCrop${index}`);
         select.value = cropType || '';
-        handleCropTypeChange(select, labelId, inputId);
-        document.getElementById(inputId).value = size || '';
+        handleCropTypeChange(select, `lblEditCropSize${index}`, `editCustCropSize${index}`);
+        document.getElementById(`editCustCropSize${index}`).value = size || '';
+        document.getElementById(`editCustCropRow${index}`).hidden = !visible;
     });
+    document.getElementById('editCustAddCropButton').hidden = hasCrop3;
     
     openModal('editCustomerModal');
 };

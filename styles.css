@@ -121,6 +121,10 @@ button { cursor: pointer; border: none; background: transparent; color: inherit;
 .form-grid label { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text); }
 .form-grid .span-2 { grid-column: span 2; }
 .form-grid .span-3 { grid-column: span 3; }
+.customer-crop-extra { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.customer-crop-extra[hidden], .customer-crop-add-row[hidden] { display: none; }
+.customer-crop-add-row { grid-column: 1 / -1; }
+.customer-crop-add-row > button[hidden] { display: none; }
 
 /* Filters & Actions */
 .search-box { position: relative; display: flex; align-items: center; }
@@ -187,6 +191,7 @@ button { cursor: pointer; border: none; background: transparent; color: inherit;
   .dashboard-grid-main { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .span-2, .form-grid .span-3 { grid-column: span 1; }
+  .customer-crop-extra { grid-template-columns: 1fr; gap: 12px; }
   
   .flex-mobile-col { flex-direction: column; gap: 16px; }
   .mb-mobile { margin-bottom: 16px; }
