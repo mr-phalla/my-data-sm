@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StockFlow - ស្រែមាស Sales CRM</title>
   <link rel="icon" href="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
@@ -863,7 +863,7 @@
                   </div>
                   <div class="portal-link-card">
                       <b><i class='bx bx-group'></i> Link សម្រាប់ក្រុមការងារ</b>
-                      <p class="muted mb-3">វាយឈ្មោះ ជ្រើសពី Dropdown ហើយមើលឈ្មោះ លេខទូរស័ព្ទ អាសយដ្ឋាន និងប្រភេទដំណាំ។</p>
+                      <p class="muted mb-3">វាយឈ្មោះ ជ្រើសពី Dropdown ហើយមើលព័ត៌មាន Customer រួមទាំងទំហំដី (ហិកតា) ឬចំនួនដើម។</p>
                       <button class="btn secondary" onclick="copyStaffLink()"><i class='bx bx-copy'></i> Copy Link ក្រុមការងារ</button>
                   </div>
               </div>
@@ -955,20 +955,29 @@
     </section>
 
     <!-- ================= TAB: Staff Customer Search ================= -->
-    <section id="staffSearchTab" class="tab-content portal-page" style="max-width: 700px; margin: 0 auto; padding-top: 50px;">
-      <div style="text-align: center; margin-bottom: 30px;">
+    <section id="staffSearchTab" class="tab-content portal-page staff-portal" style="max-width: 700px; margin: 0 auto; padding-top: 50px;">
+      <div class="staff-portal-header">
           <img src="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" alt="Logo" style="width: 70px; height: 70px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); background: white; padding: 4px;">
-          <h2 style="margin: 15px 0 5px; color: var(--text);">StockFlow - សម្រាប់ក្រុមការងារ</h2>
-          <p class="muted">ស្វែងរកព័ត៌មានអតិថិជន</p>
+          <h2>StockFlow - សម្រាប់ក្រុមការងារ</h2>
+          <p class="muted">ស្វែងរក និងមើលព័ត៌មានអតិថិជន</p>
       </div>
-      <div class="panel">
-          <p class="muted" style="margin: 0 0 12px;">ស្វែងរកឈ្មោះ ហើយជ្រើសអតិថិជនពី Dropdown ដើម្បីមើលព័ត៌មានទំនាក់ទំនង និងប្រភេទដំណាំ។</p>
-          <div class="client-search-row">
-              <label style="display: flex; flex-direction: column; gap: 6px;">ស្វែងរកឈ្មោះអតិថិជន
-                  <input type="text" id="staffSearchInput" list="staffCustomerNames" class="form-input" autocomplete="off" placeholder="វាយឈ្មោះដើម្បីបង្ហាញជម្រើស..." oninput="clearStaffCustomerResult()" onchange="searchStaffCustomerDetails()">
+      <div class="panel staff-search-panel">
+          <div class="staff-search-heading">
+              <span class="staff-search-icon"><i class='bx bx-user-search'></i></span>
+              <div>
+                  <h3>ស្វែងរកអតិថិជន</h3>
+                  <p class="muted">វាយឈ្មោះ រួចជ្រើសពីបញ្ជីដើម្បីមើលព័ត៌មាន</p>
+              </div>
+          </div>
+          <div class="client-search-row staff-search-row">
+              <label class="staff-search-field">ឈ្មោះអតិថិជន
+                  <span class="staff-search-input-wrap">
+                      <i class='bx bx-search'></i>
+                      <input type="text" id="staffSearchInput" list="staffCustomerNames" class="form-input" autocomplete="off" placeholder="វាយឈ្មោះដើម្បីបង្ហាញជម្រើស..." oninput="clearStaffCustomerResult()" onchange="searchStaffCustomerDetails()">
+                  </span>
                   <datalist id="staffCustomerNames"></datalist>
               </label>
-              <button class="btn primary" onclick="searchStaffCustomerDetails()" style="padding: 12px 24px;">ជ្រើសរើស</button>
+              <button class="btn primary staff-search-button" onclick="searchStaffCustomerDetails()"><i class='bx bx-search'></i> ស្វែងរក</button>
           </div>
           <div id="staffResultContainer" class="portal-results">
               <div class="text-center muted pt-4 pb-4">ព័ត៌មានអតិថិជនដែលបានជ្រើសរើសនឹងបង្ហាញនៅទីនេះ...</div>
@@ -1585,6 +1594,6 @@
         </div>
     </div>
 </div>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

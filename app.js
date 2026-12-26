@@ -129,20 +129,28 @@ async function sendToTelegram(message, type = 'sale', data = null) {
 function formatDateForInput(d) {
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
+function getCropSizeLabel(cropType) {
+    if (cropType === 'ទុរេន' || cropType === 'តាង៉ែន' || cropType === 'ស្វាយកែវរមៀត') {
+        return 'ចំនួន (ដើម)';
+    }
+    if (cropType === 'ស្វាយចន្ទី' || cropType === 'ស្រូវ' || cropType === 'ពុទ្រា' || cropType === 'ផ្សេងៗ') {
+        return 'ទំហំដី (ហិកតា)';
+    }
+    return 'ទំហំ/ចំនួនដាំដុះ';
+}
+
 window.handleCropTypeChange = function(selectEl, labelId, inputId) {
     let val = selectEl.value;
     let label = document.getElementById(labelId);
     let input = document.getElementById(inputId);
     if(!label || !input) return;
     
-    let newText = "ទំហំ/ចំនួនដាំដុះ ";
+    let newText = `${getCropSizeLabel(val)} `;
     let newPlaceholder = "ឧ. 10 ឬ 500";
 
     if(val === 'ទុរេន' || val === 'តាង៉ែន' || val === 'ស្វាយកែវរមៀត') {
-        newText = "ចំនួន (ដើម) ";
         newPlaceholder = "ឧ. 500";
     } else if (val === 'ស្វាយចន្ទី' || val === 'ស្រូវ' || val === 'ពុទ្រា' || val === 'ផ្សេងៗ') {
-        newText = "ទំហំដី (ហិកតា) ";
         newPlaceholder = "ឧ. 10";
     }
     
@@ -243,6 +251,7 @@ window.onload = async function() {
 
   if (isClientView || isStaffView) {
     document.body.classList.add('client-view');
+    if (isStaffView) document.body.classList.add('staff-view');
     document.getElementById('customLoginModal').style.display = 'none';
     if(document.getElementById('adminSidebar')) document.getElementById('adminSidebar').style.display = 'none';
     if(document.getElementById('topbar')) document.getElementById('topbar').style.display = 'none';
@@ -3872,7 +3881,8 @@ window.searchStaffCustomerDetails = async function() {
             ['ឈ្មោះ', customer.customer_name],
             ['លេខទូរស័ព្ទ', customer.phone],
             ['អាសយដ្ឋាន', customer.address],
-            ['ប្រភេទដំណាំ', customer.crop_type]
+            ['ប្រភេទដំណាំ', customer.crop_type],
+            [getCropSizeLabel(customer.crop_type), customer.crop_size]
         ].map(([label, value]) => `
             <div class="staff-customer-detail">
                 <small class="muted">${label}</small>
