@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StockFlow - ស្រែមាស Sales CRM</title>
   <link rel="icon" href="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=5">
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
@@ -43,9 +43,11 @@
     .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #e2e8f0; }
     .btn-google { width: 100%; padding: 12px; background: white; color: #334155; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s; }
     @media (max-width: 768px) {
+      #customLoginModal { align-items: stretch; justify-content: flex-start; overflow-y: auto; }
       .login-left { display: none; }
-      .login-container { width: 100%; height: 100vh; max-height: 100vh; border-radius: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; }
-      .login-right { flex: 1; padding: 40px 24px; max-width: 480px; width: 100%; }
+      .login-container { width: 100%; max-width: 100%; min-height: 100vh; min-height: 100dvh; height: auto; max-height: none; border-radius: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; overflow: visible; flex: 0 0 auto; }
+      .login-right { flex: 1; padding: 32px 24px; max-width: 480px; min-width: 0; width: 100%; }
+      .input-wrapper input { min-width: 0; font-size: 16px; }
     }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
 
@@ -930,7 +932,7 @@
     <section id="clientSearchTab" class="tab-content portal-page" style="max-width: 700px; margin: 0 auto; padding-top: 50px;">
       <div style="text-align: center; margin-bottom: 30px;">
           <img src="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" alt="Logo" style="width: 70px; height: 70px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); background: white; padding: 4px;">
-          <h2 style="margin: 15px 0 5px; color: var(--text);">StockFlow - ស្រែមាស ចំការលើ</h2>
+          <h2 style="margin: 15px 0 5px; color: var(--text);">ស្រែមាស ចំការលើ</h2>
           <p class="muted">ស្វែងរកវិក្កយបត្រ និងប្រវត្តិទិញទំនិញរបស់អ្នក</p>
       </div>
       <div class="panel">
@@ -958,12 +960,12 @@
     <section id="staffSearchTab" class="tab-content portal-page staff-portal" style="max-width: 700px; margin: 0 auto; padding-top: 50px;">
       <div class="staff-portal-header">
           <img src="https://lh3.googleusercontent.com/d/1-lHJgWS1XhknNZPCQ3nUUGSPi7CoJmLC" alt="Logo" style="width: 70px; height: 70px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); background: white; padding: 4px;">
-          <h2>StockFlow - សម្រាប់ក្រុមការងារ</h2>
+          <h2>Detail Customer-ព័ត៌មានអតិថិជន</h2>
           <p class="muted">ស្វែងរក និងមើលព័ត៌មានអតិថិជន</p>
       </div>
       <div class="panel staff-search-panel">
           <div class="staff-search-heading">
-              <span class="staff-search-icon"><i class='bx bx-user-search'></i></span>
+              <span class="staff-search-icon"><i class='bx bx-user-search'><img width="40" height="40" src="https://img.icons8.com/color/48/farmer-male--v1.png" alt="farmer-male--v1"/></i></span>
               <div>
                   <h3>ស្វែងរកអតិថិជន</h3>
                   <p class="muted">វាយឈ្មោះ រួចជ្រើសពីបញ្ជីដើម្បីមើលព័ត៌មាន</p>
@@ -1111,6 +1113,32 @@
                 </select>
             </label>
             <label id="lblNewCropSize">ទំហំ/ចំនួនដាំដុះ<input type="text" id="newCustCropSize" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            <label class="span-2">ដំណាំទី២ (បើមាន)
+                <select id="newCustCrop2" class="form-input" onchange="handleCropTypeChange(this, 'lblNewCropSize2', 'newCustCropSize2')">
+                    <option value="">មិនបញ្ជាក់</option>
+                    <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
+                    <option value="ទុរេន">ទុរេន</option>
+                    <option value="ស្រូវ">ស្រូវ</option>
+                    <option value="ពុទ្រា">ពុទ្រា</option>
+                    <option value="តាង៉ែន">តាង៉ែន</option>
+                    <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
+                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                </select>
+            </label>
+            <label id="lblNewCropSize2">ទំហំ/ចំនួនដាំដុះ<input type="text" id="newCustCropSize2" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            <label class="span-2">ដំណាំទី៣ (បើមាន)
+                <select id="newCustCrop3" class="form-input" onchange="handleCropTypeChange(this, 'lblNewCropSize3', 'newCustCropSize3')">
+                    <option value="">មិនបញ្ជាក់</option>
+                    <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
+                    <option value="ទុរេន">ទុរេន</option>
+                    <option value="ស្រូវ">ស្រូវ</option>
+                    <option value="ពុទ្រា">ពុទ្រា</option>
+                    <option value="តាង៉ែន">តាង៉ែន</option>
+                    <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
+                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                </select>
+            </label>
+            <label id="lblNewCropSize3">ទំហំ/ចំនួនដាំដុះ<input type="text" id="newCustCropSize3" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
         </div>
         <div class="modal-actions border-top pt-3"><button class="btn secondary" onclick="closeModal('customerModal')">បោះបង់</button><button class="btn primary" onclick="saveNewCustomer()">រក្សាទុក</button></div>
     </div>
@@ -1141,6 +1169,32 @@
                 </select>
             </label>
             <label id="lblEditCropSize">ទំហំ/ចំនួនដាំដុះ<input type="text" id="editCustCropSize" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            <label>ដំណាំទី២ (បើមាន)
+                <select id="editCustCrop2" class="form-input" onchange="handleCropTypeChange(this, 'lblEditCropSize2', 'editCustCropSize2')">
+                    <option value="">មិនបញ្ជាក់</option>
+                    <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
+                    <option value="ទុរេន">ទុរេន</option>
+                    <option value="ស្រូវ">ស្រូវ</option>
+                    <option value="ពុទ្រា">ពុទ្រា</option>
+                    <option value="តាង៉ែន">តាង៉ែន</option>
+                    <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
+                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                </select>
+            </label>
+            <label id="lblEditCropSize2">ទំហំ/ចំនួនដាំដុះ<input type="text" id="editCustCropSize2" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
+            <label>ដំណាំទី៣ (បើមាន)
+                <select id="editCustCrop3" class="form-input" onchange="handleCropTypeChange(this, 'lblEditCropSize3', 'editCustCropSize3')">
+                    <option value="">មិនបញ្ជាក់</option>
+                    <option value="ស្វាយចន្ទី">ស្វាយចន្ទី</option>
+                    <option value="ទុរេន">ទុរេន</option>
+                    <option value="ស្រូវ">ស្រូវ</option>
+                    <option value="ពុទ្រា">ពុទ្រា</option>
+                    <option value="តាង៉ែន">តាង៉ែន</option>
+                    <option value="ស្វាយកែវរមៀត">ស្វាយកែវរមៀត</option>
+                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                </select>
+            </label>
+            <label id="lblEditCropSize3">ទំហំ/ចំនួនដាំដុះ<input type="text" id="editCustCropSize3" class="form-input" placeholder="ឧ. 10 ឬ 500"></label>
         </div>
         <div class="modal-actions border-top pt-3" style="display: flex; justify-content: space-between;">
             <button class="btn outline" style="color: var(--danger); border-color: var(--danger);" onclick="deleteCustomer()"><i class='bx bx-trash'></i> លុបអតិថិជននេះ</button>
@@ -1594,6 +1648,6 @@
         </div>
     </div>
 </div>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

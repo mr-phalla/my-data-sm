@@ -620,7 +620,11 @@ async function loadCustomers() {
         phone: String(c.phone || c['phone '] || ""), 
         address: String(c.address || ""),
         crop: String(c.crop_type || ""),
-        crop_size: String(c.crop_size || "") // 🌟 ទាញយកទំហំដី
+        crop_size: String(c.crop_size || ""),
+        crop2: String(c.crop_type_2 || ""),
+        crop_size2: String(c.crop_size_2 || ""),
+        crop3: String(c.crop_type_3 || ""),
+        crop_size3: String(c.crop_size_3 || "")
     }));
     updateCustomerDatalist(); 
     renderCustomers();
@@ -733,8 +737,14 @@ window.renderCustomers = function() {
         if (stats.spent >= 50000000) tierBadge = `<span class="status-badge" style="background: linear-gradient(135deg, #f59e0b, #fbbf24); color: white;"><i class='bx bx-medal'></i> Gold VIP</span>`;
         else if (stats.spent >= 15000000) tierBadge = `<span class="status-badge" style="background: linear-gradient(135deg, #94a3b8, #cbd5e1); color: white;"><i class='bx bx-medal'></i> Silver</span>`;
 
-        let sizeText = c.crop_size ? ` - ${esc(c.crop_size)}` : '';
-        let cropBadge = c.crop ? `<br><span class="status-badge" style="background:#dcfce7; color:#16a34a; margin-top:4px; display:inline-block; font-size:11px;"><i class='bx bx-leaf'></i> ${esc(c.crop)}${sizeText}</span>` : '';
+        const cropBadges = [
+            [c.crop, c.crop_size],
+            [c.crop2, c.crop_size2],
+            [c.crop3, c.crop_size3]
+        ].filter(([crop]) => crop).map(([crop, size]) =>
+            `<span class="status-badge" style="background:#dcfce7; color:#16a34a; margin:4px 4px 0 0; display:inline-block; font-size:11px;"><i class='bx bx-leaf'></i> ${esc(crop)}${size ? ` - ${esc(size)}` : ''}</span>`
+        ).join('');
+        let cropBadge = cropBadges ? `<br>${cropBadges}` : '';
 
         html += `<tr>
             <td><b>${esc(c.name)}</b>${c.address ? `<br><small class="muted"><i class='bx bx-map'></i> ${esc(c.address)}</small>` : ''}${cropBadge}</td>
@@ -743,7 +753,7 @@ window.renderCustomers = function() {
             <td class="text-center">${tierBadge}</td>
             <td class="text-center">${debtBadge}</td>
             <td class="text-center" style="white-space: nowrap;">
-                <button class="btn outline small" style="border-color:#f59e0b; color:#f59e0b; margin-right:5px;" onclick="openEditCustomer('${esc(c.name)}', '${esc(c.phone)}', '${esc(c.address)}', '${esc(c.crop)}')"><i class='bx bx-edit'></i> កែប្រែ</button>
+                <button class="btn outline small" style="border-color:#f59e0b; color:#f59e0b; margin-right:5px;" onclick="openEditCustomer(...${esc(JSON.stringify([c.name, c.phone, c.address, c.crop, c.crop_size, c.crop2, c.crop_size2, c.crop3, c.crop_size3]))})"><i class='bx bx-edit'></i> កែប្រែ</button>
                 <button class="btn outline small" onclick="viewCustomerDetail('${esc(c.name)}', ${orderCount}, ${stats.spent}, '${stats.lastDate}')"><i class='bx bx-show'></i> លម្អិត</button>
             </td>
         </tr>`;
@@ -872,17 +882,27 @@ window.saveNewCustomer = async function() {
     let address=document.getElementById('newCustAddress').value; 
     let crop=document.getElementById('newCustCrop') ? document.getElementById('newCustCrop').value : ''; 
     let cropSize=document.getElementById('newCustCropSize') ? document.getElementById('newCustCropSize').value : ''; // 🌟
+    let crop2=document.getElementById('newCustCrop2').value;
+    let cropSize2=document.getElementById('newCustCropSize2').value;
+    let crop3=document.getElementById('newCustCrop3').value;
+    let cropSize3=document.getElementById('newCustCropSize3').value;
     if(!name.trim()) return; 
     
     let btn = document.querySelector('#customerModal .btn.primary');
     let oldTxt = btn.innerHTML; btn.innerHTML = "រក្សាទុក..."; btn.disabled = true;
 
-    const {error} = await db.from(TABLE_CUSTOMERS).insert([{customer_name:name, phone:phone, address:address, crop_type:crop, crop_size:cropSize}]); 
-    if(!error){ showToast("បានបន្ថែមអតិថិជនជោគជ័យ!"); closeModal('customerModal'); loadCustomers(); } 
+    const {error} = await db.from(TABLE_CUSTOMERS).insert([{
+        customer_name:name, phone:phone, address:address,
+        crop_type:crop, crop_size:cropSize,
+        crop_type_2:crop2, crop_size_2:cropSize2,
+        crop_type_3:crop3, crop_size_3:cropSize3
+    }]);
+    if(!error){ showToast("បានបន្ថែមអតិថិជនជោគជ័យ!"); closeModal('customerModal'); loadCustomers(); }
+    else { console.error("Customer creation failed:", error); showToast("បន្ថែមអតិថិជនបរាជ័យ!", "error"); }
     btn.innerHTML = oldTxt; btn.disabled = false;
 };
 
-window.openEditCustomer = function(name, phone, address, crop, cropSize) {
+window.openEditCustomer = function(name, phone, address, crop, cropSize, crop2, cropSize2, crop3, cropSize3) {
     document.getElementById('editCustOldName').value = name;
     document.getElementById('editCustName').value = name;
     document.getElementById('editCustPhone').value = phone;
@@ -898,6 +918,17 @@ window.openEditCustomer = function(name, phone, address, crop, cropSize) {
     if(cropSizeInput) {
         cropSizeInput.value = (cropSize && cropSize !== 'undefined') ? cropSize : '';
     }
+
+    [
+        ['editCustCrop2', 'lblEditCropSize2', 'editCustCropSize2', crop2, cropSize2],
+        ['editCustCrop3', 'lblEditCropSize3', 'editCustCropSize3', crop3, cropSize3]
+    ].forEach(([selectId, labelId, inputId, cropType, size]) => {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+        select.value = cropType || '';
+        handleCropTypeChange(select, labelId, inputId);
+        document.getElementById(inputId).value = size || '';
+    });
     
     openModal('editCustomerModal');
 };
@@ -909,6 +940,10 @@ window.saveEditedCustomer = async function() {
     let newAddress = document.getElementById('editCustAddress').value.trim();
     let newCrop = document.getElementById('editCustCrop') ? document.getElementById('editCustCrop').value : '';
     let newCropSize = document.getElementById('editCustCropSize') ? document.getElementById('editCustCropSize').value : ''; // 🌟
+    let newCrop2 = document.getElementById('editCustCrop2').value;
+    let newCropSize2 = document.getElementById('editCustCropSize2').value;
+    let newCrop3 = document.getElementById('editCustCrop3').value;
+    let newCropSize3 = document.getElementById('editCustCropSize3').value;
     
     if(!newName) { showToast("សូមបញ្ចូលឈ្មោះអតិថិជន!", "error"); return; }
     
@@ -916,7 +951,12 @@ window.saveEditedCustomer = async function() {
     let oldTxt = btn.innerHTML; btn.innerHTML = "កំពុងរក្សាទុក..."; btn.disabled = true;
     
     const { error } = await db.from(TABLE_CUSTOMERS)
-        .update({ customer_name: newName, phone: newPhone, address: newAddress, crop_type: newCrop, crop_size: newCropSize }) // 🌟
+        .update({
+            customer_name: newName, phone: newPhone, address: newAddress,
+            crop_type: newCrop, crop_size: newCropSize,
+            crop_type_2: newCrop2, crop_size_2: newCropSize2,
+            crop_type_3: newCrop3, crop_size_3: newCropSize3
+        })
         .eq('customer_name', oldName);
         
     if(!error) {
@@ -3880,16 +3920,25 @@ window.searchStaffCustomerDetails = async function() {
         const details = [
             ['ឈ្មោះ', customer.customer_name],
             ['លេខទូរស័ព្ទ', customer.phone],
-            ['អាសយដ្ឋាន', customer.address],
-            ['ប្រភេទដំណាំ', customer.crop_type],
-            [getCropSizeLabel(customer.crop_type), customer.crop_size]
-        ].map(([label, value]) => `
-            <div class="staff-customer-detail">
-                <small class="muted">${label}</small>
-                <div><b>${esc(value || '-')}</b></div>
-            </div>`).join('');
+            ['អាសយដ្ឋាន', customer.address]
+        ];
+        [
+            [customer.crop_type, customer.crop_size],
+            [customer.crop_type_2, customer.crop_size_2],
+            [customer.crop_type_3, customer.crop_size_3]
+        ].forEach(([cropType, cropSize], index) => {
+            if (!cropType) return;
+            details.push([`ប្រភេទដំណាំ ${index + 1}`, cropType], [getCropSizeLabel(cropType), cropSize]);
+        });
+        const rows = details.map(([label, value]) => `
+            <tr>
+                <th scope="row">${esc(label)}</th>
+                <td>${esc(value || '-')}</td>
+            </tr>`).join('');
 
-        return `<div class="staff-customer-grid">${details}</div>`;
+        return `<div class="staff-customer-table-wrap">
+            <table class="staff-customer-table"><tbody>${rows}</tbody></table>
+        </div>`;
     }).join('');
 };
 

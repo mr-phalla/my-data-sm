@@ -203,8 +203,10 @@ button { cursor: pointer; border: none; background: transparent; color: inherit;
 
 /* Dedicated mobile layout for ?view=client guest links */
 body.client-view {
-  min-width: 320px;
+  width: 100%;
+  min-width: 0;
   background: var(--bg);
+  overflow-x: hidden;
 }
 
 body.client-view .app-shell {
@@ -215,12 +217,9 @@ body.client-view .app-shell {
   box-shadow: 0 0 24px rgba(15, 23, 42, 0.12);
 }
 
-body.client-view.staff-view .app-shell {
-  max-width: 760px;
-}
-
 body.client-view .main {
   width: 100%;
+  min-width: 0;
   margin-left: 0;
   padding: 0;
 }
@@ -232,13 +231,13 @@ body.client-view .portal-page {
   padding: 24px 12px 40px;
 }
 
-body.client-view.staff-view .portal-page {
-  max-width: 680px !important;
-  padding: 40px 24px 56px;
-}
-
 body.client-view .portal-page .panel {
   padding: 14px;
+}
+
+body.client-view .portal-page input,
+body.client-view .portal-page select {
+  font-size: 16px;
 }
 
 .portal-link-grid {
@@ -258,22 +257,6 @@ body.client-view .portal-page .panel {
 }
 
 .portal-link-card .btn { margin-top: auto; }
-
-.staff-customer-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.staff-customer-detail {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  overflow-wrap: anywhere;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-}
 
 .staff-portal-header {
   text-align: center;
@@ -336,13 +319,13 @@ body.client-view .portal-page .panel {
 
 body.client-view .staff-search-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
   gap: 12px;
 }
 
 body.client-view .staff-search-row .staff-search-button {
-  width: auto;
+  width: 100%;
 }
 
 .staff-search-field {
@@ -387,31 +370,48 @@ body.client-view .staff-search-row .staff-search-button {
   font-size: 18px;
 }
 
-.staff-customer-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.staff-customer-table-wrap {
   margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-.staff-customer-detail:nth-child(3) {
-  grid-column: 1 / -1;
+.staff-customer-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
 }
 
-.staff-customer-detail small {
-  display: block;
-  margin-bottom: 7px;
+.staff-customer-table th,
+.staff-customer-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.staff-customer-table tr:last-child th,
+.staff-customer-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.staff-customer-table th {
+  width: 38%;
+  background: var(--sidebar-hover);
+  color: var(--muted);
   font-size: 12px;
+  font-weight: 500;
 }
 
-.staff-customer-detail div {
+.staff-customer-table td {
   color: var(--text);
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1.55;
-}
-
-.staff-customer-detail:first-child {
-  border-color: rgba(79, 70, 229, 0.2);
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.07), rgba(79, 70, 229, 0.02));
 }
 
 body.client-view .client-search-controls {
@@ -516,14 +516,24 @@ body.client-view .portal-results .data-table td::before {
 @media (max-width: 600px) {
   .portal-link-grid { grid-template-columns: 1fr; }
   .staff-search-panel { padding: 18px; }
-  .staff-customer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-customer-table th,
+  .staff-customer-table td { padding: 11px 10px; }
 }
 
-@media (max-width: 380px) {
-  body.client-view .staff-search-row { grid-template-columns: 1fr; }
-  .staff-customer-grid { grid-template-columns: 1fr; }
-  .staff-customer-detail:nth-child(3) { grid-column: auto; }
-  body.client-view .staff-search-row .staff-search-button { width: 100%; }
+@media (max-width: 900px) {
+  body:not(.client-view) {
+    overflow-x: hidden;
+  }
+
+  body:not(.client-view) .app-shell,
+  body:not(.client-view) .main {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body:not(.client-view) .main {
+    width: 100%;
+  }
 }
 
 /* Print Rules */
