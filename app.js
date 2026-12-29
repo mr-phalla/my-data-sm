@@ -236,6 +236,13 @@ window.executeLogin = async function() {
     }
 };
 
+document.getElementById('loginPass')?.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        window.executeLogin();
+    }
+});
+
 window.handleLogout = async function() {
     if(confirm("តើអ្នកចង់ចាកចេញពីប្រព័ន្ធមែនទេ?")) {
         await db.auth.signOut(); 

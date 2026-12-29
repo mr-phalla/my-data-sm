@@ -552,6 +552,219 @@ body.client-view .portal-results .data-table td::before {
   }
 }
 
+@media (max-width: 900px) {
+  body:not(.client-view) .topbar {
+    height: 64px;
+    padding: 0 12px;
+  }
+
+  body:not(.client-view) .topbar > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  body:not(.client-view) .topbar-search {
+    width: min(100%, 280px);
+    min-width: 0;
+  }
+
+  body:not(.client-view) .topbar-search input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body:not(.client-view) .topbar-actions {
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  body:not(.client-view) .topbar-actions .icon-btn-round {
+    width: 36px;
+    height: 36px;
+  }
+
+  body:not(.client-view) .tab-content {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+  }
+
+  body:not(.client-view) .page-heading {
+    width: 100%;
+  }
+
+  body:not(.client-view) .heading-actions {
+    width: 100%;
+  }
+
+  body:not(.client-view) .heading-actions > * {
+    max-width: 100%;
+  }
+
+  body:not(.client-view) .panel,
+  body:not(.client-view) .stat-card {
+    min-width: 0;
+  }
+
+  body:not(.client-view) .panel {
+    padding: 16px;
+  }
+
+  body:not(.client-view) .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+
+  body:not(.client-view) .stat-card {
+    padding: 16px;
+  }
+
+  body:not(.client-view) .stat-card strong {
+    font-size: 21px;
+  }
+
+  body:not(.client-view) .dashboard-grid-main,
+  body:not(.client-view) .form-grid,
+  body:not(.client-view) .form-grid.two,
+  body:not(.client-view) .customer-crop-extra,
+  body:not(.client-view) .mt-4[style*="grid-template-columns"],
+  body:not(.client-view) [style*="grid-template-columns: repeat(3"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  body:not(.client-view) .form-grid .span-2,
+  body:not(.client-view) .form-grid .span-3 {
+    grid-column: span 1;
+  }
+
+  body:not(.client-view) .table-scroll {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body:not(.client-view) .data-table {
+    min-width: 680px;
+  }
+
+  body:not(.client-view) .data-table th,
+  body:not(.client-view) .data-table td {
+    padding: 11px 10px;
+  }
+
+  body:not(.client-view) .flex-between,
+  body:not(.client-view) .filter-actions {
+    flex-wrap: wrap;
+  }
+
+  body:not(.client-view) .search-box,
+  body:not(.client-view) .search-box input {
+    width: 100%;
+  }
+
+  body:not(.client-view) .modal {
+    align-items: end;
+  }
+
+  body:not(.client-view) .modal-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  body:not(.client-view) .modal-actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    padding-top: 12px;
+  }
+
+  body:not(.client-view) .btn {
+    min-height: 42px;
+  }
+
+  body:not(.client-view) input,
+  body:not(.client-view) select,
+  body:not(.client-view) textarea {
+    font-size: 16px;
+  }
+
+  body:not(.client-view) .invoice-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  body:not(.client-view) .print-full-width {
+    width: 100%;
+  }
+
+  body:not(.client-view) #toast {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  body:not(.client-view) .topbar-search {
+    width: 42px;
+    padding: 10px;
+  }
+
+  body:not(.client-view) .topbar-search input {
+    width: 0;
+    opacity: 0;
+  }
+
+  body:not(.client-view) .topbar-search:focus-within {
+    position: absolute;
+    left: 56px;
+    right: 154px;
+    width: auto;
+    z-index: 45;
+    background: var(--surface);
+  }
+
+  body:not(.client-view) .topbar-search:focus-within input {
+    width: 100%;
+    opacity: 1;
+  }
+
+  body:not(.client-view) .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  body:not(.client-view) .stat-card {
+    min-height: 112px;
+  }
+
+  body:not(.client-view) .stat-icon-light {
+    width: 38px;
+    height: 38px;
+  }
+
+  body:not(.client-view) .page-heading h1 {
+    font-size: 21px;
+  }
+
+  body:not(.client-view) .heading-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  body:not(.client-view) .heading-actions .btn,
+  body:not(.client-view) .heading-actions > div,
+  body:not(.client-view) .heading-actions > input {
+    width: 100%;
+  }
+
+  body:not(.client-view) .modal-card {
+    max-height: 96dvh;
+  }
+}
+
 /* Print Rules */
 @media print {
   body { background: white; color: black; }

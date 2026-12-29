@@ -149,13 +149,9 @@
           </div>
           <h3>Welcome Back!</h3><p>Please login to your account to continue.</p>
        </div>
-       <div class="form-group"><label>Email or Username</label><div class="input-wrapper"><i class='bx bx-user'></i><input type="text" id="loginUser" placeholder="Enter your email or username"></div></div>
-       <div class="form-group"><label>Password</label><div class="input-wrapper"><i class='bx bx-lock-alt'></i><input type="password" id="loginPass" placeholder="Enter your password"><i class='bx bx-show' style="left: auto; right: 16px; cursor: pointer; color: #cbd5e1;" onclick="togglePasswordVisibility()"></i></div></div>
-       <div class="login-options"><label><input type="checkbox"> Remember me</label><a href="#">Forgot password?</a></div>
+       <div class="form-group"><label>Email</label><div class="input-wrapper"><i class='bx bx-user'></i><input type="email" id="loginUser" autocomplete="username" placeholder="Enter your email"></div></div>
+       <div class="form-group"><label>Password</label><div class="input-wrapper"><i class='bx bx-lock-alt'></i><input type="password" id="loginPass" autocomplete="current-password" placeholder="Enter your password"><i class='bx bx-show' style="left: auto; right: 16px; cursor: pointer; color: #cbd5e1;" onclick="togglePasswordVisibility()"></i></div></div>
        <button class="btn-login" onclick="executeLogin()">Login <i class='bx bx-right-arrow-alt'></i></button>
-       <div class="divider">OR</div>
-       <button class="btn-google"><i class='bx bxl-google'></i> Continue with Google</button>
-       <p style="text-align: center; font-size: 13px; color: #64748b; margin-top: 24px;">Don't have an account? <a href="#" style="color: #3b82f6; text-decoration: none;">Contact your administrator</a></p>
     </div>
   </div>
 </div>
@@ -170,7 +166,6 @@
     <button class="nav-item" data-tab="productTab" onclick="openTab('productTab')"><i class='bx bx-grid-alt'></i> Products</button>
     <button class="nav-item" data-tab="invoiceTab" onclick="openTab('invoiceTab')"><i class='bx bx-cart-add'></i> New Sale</button>
     <button class="nav-item" data-tab="historyTab" onclick="openTab('historyTab')"><i class='bx bx-line-chart'></i> Sales History</button>
-    <!-- 🌟 បន្ថែមមឺនុយ ទទួលប្រាក់ (Receipt) ត្រង់នេះ 🌟 -->
     <button class="nav-item" data-tab="receiptTab" onclick="openTab('receiptTab')"><i class='bx bx-wallet'></i> ទទួលប្រាក់ (Receipt)</button>
     <button class="nav-item" data-tab="expenseTab" onclick="openTab('expenseTab')"><i class='bx bx-money-withdraw'></i> Expenses</button>
     <button class="nav-item" data-tab="branchTab" onclick="openTab('branchTab')"><i class='bx bx-store-alt'></i> Branch Ops</button>
@@ -294,7 +289,6 @@
         </div>
       </div>
 
-      <!-- 🌟 ប្រអប់គោលដៅ និងប្រាក់ចំណេញ (ម៉ូដថ្មី ស្រឡះភ្នែក) 🌟 -->
       <div class="panel mt-4" style="background: var(--surface); border: 1px solid var(--line);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
               <div>
@@ -309,17 +303,11 @@
                   <button class="icon-btn-round" style="width: 32px; height: 32px; font-size: 16px; border-color: var(--primary); color: var(--primary);" onclick="openTargetModal()"><i class='bx bx-edit'></i></button>
               </div>
           </div>
-          
-          <!-- Progress Bar -->
           <div style="width: 100%; background: var(--line); height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 20px;">
               <div id="targetProgressBar" style="width: 0%; background: var(--primary); height: 100%; transition: width 0.5s;"></div>
           </div>
-          
-          <!-- ប្រអប់លទ្ធផលហិរញ្ញវត្ថុ -->
           <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; background: var(--sidebar-hover); padding: 15px; border-radius: 8px; border: 1px solid var(--line);">
-              <div id="myCommission">
-                  <!-- JS នឹងទម្លាក់កូដ Q1, Q2 ចូលទីនេះ -->
-              </div>
+              <div id="myCommission"></div>
               <div style="border-left: 1px solid var(--line); padding-left: 15px;">
                   <span class="muted" style="font-size:12px; display:block; margin-bottom:4px;"><i class='bx bx-money-withdraw'></i> ចំណាយសរុបប្រចាំឆ្នាំ</span>
                   <b id="dashboardExpenses" style="font-size: 18px; color: var(--danger);">0 ៛</b>
@@ -363,8 +351,7 @@
             </div>
         </div>
       </div>
-      
-      <!-- 🌟 ជួរចំណាត់ថ្នាក់ (Top Products & Top Customers) 1fr 1fr 🌟 -->
+
       <div class="dashboard-grid-main mt-4" style="grid-template-columns: 1fr 1fr;">
           <div class="panel">
               <div class="panel-head border-bottom pb-3 mb-3">
@@ -389,6 +376,7 @@
               </div>
           </div>
       </div>
+      
     </section>
 
     <!-- ================= Invoice Tab (វិក្កយបត្រ) ================= -->
